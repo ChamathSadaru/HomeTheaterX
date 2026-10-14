@@ -52,8 +52,9 @@ html, body {
     transform: scale(1.04) !important;
 }
 
-/* --- Stage Backdrop Watermark (Hollow Outline Typography) --- */
+/* --- Stage Backdrop Watermark (Hollow Outline Typography & Left-to-Right Letter Dissolve) --- */
 .stage-watermark-stroke {
+    --wm-opacity: 0.20;
     font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
     font-weight: 900;
     color: transparent !important;
@@ -64,54 +65,151 @@ html, body {
     text-transform: uppercase;
     user-select: none;
     pointer-events: none;
-    opacity: 0.20;
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-                filter 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity: var(--wm-opacity);
+    transition: filter 0.5s cubic-bezier(0.4, 0, 0.2, 1),
                 -webkit-text-stroke 0.5s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     transform: scale(1);
 }
 
 .stage-watermark-stroke.mode-stereo {
-    -webkit-text-stroke: 2.2px rgba(6, 182, 212, 0.38);
+    --wm-opacity: 0.32;
+    -webkit-text-stroke: 2.2px rgba(6, 182, 212, 0.40);
     filter: drop-shadow(0 0 35px rgba(6, 182, 212, 0.25));
-    opacity: 0.30;
 }
 
 .stage-watermark-stroke.mode-surround {
-    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.40);
+    --wm-opacity: 0.35;
+    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.42);
     filter: drop-shadow(0 0 40px rgba(245, 158, 11, 0.28));
-    opacity: 0.34;
 }
 
 .stage-watermark-stroke.mode-standby {
+    --wm-opacity: 0.16;
     -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.12);
     filter: none;
-    opacity: 0.16;
 }
 
 .stage-watermark-stroke.mode-8d {
+    --wm-opacity: 0.38;
     -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.45);
     filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.32));
-    opacity: 0.36;
 }
 
 .stage-watermark-stroke.mode-16d {
+    --wm-opacity: 0.40;
     -webkit-text-stroke: 2.2px rgba(168, 85, 247, 0.50);
     filter: drop-shadow(0 0 35px rgba(168, 85, 247, 0.35)) drop-shadow(0 0 50px rgba(6, 182, 212, 0.25));
-    opacity: 0.38;
+}
+
+.stage-watermark-stroke.mode-song {
+    --wm-opacity: 0.38;
+    -webkit-text-stroke: 2.2px rgba(52, 211, 153, 0.45);
+    filter: drop-shadow(0 0 35px rgba(52, 211, 153, 0.35)) drop-shadow(0 0 50px rgba(6, 182, 212, 0.25));
+}
+
+.stage-watermark-stroke.mode-watts {
+    --wm-opacity: 0.36;
+    -webkit-text-stroke: 2.2px rgba(139, 92, 246, 0.45);
+    filter: drop-shadow(0 0 35px rgba(139, 92, 246, 0.35)) drop-shadow(0 0 50px rgba(99, 102, 241, 0.25));
+}
+
+.stage-watermark-stroke.mode-brand {
+    --wm-opacity: 0.40;
+    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.50);
+    filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.38)) drop-shadow(0 0 55px rgba(234, 88, 12, 0.25));
 }
 
 /* Glass theme support */
 body.glass-mode-active .stage-watermark-stroke {
+    --wm-opacity: 0.32;
     -webkit-text-stroke: 2.2px rgba(56, 189, 248, 0.32);
     filter: drop-shadow(0 0 35px rgba(56, 189, 248, 0.24));
 }
 
 body.glass-mode-active .stage-watermark-stroke.mode-standby {
+    --wm-opacity: 0.16;
     -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.14);
     filter: none;
-    opacity: 0.16;
+}
+
+/* Individual Character Cinematic Sequence (Left-to-Right Intro Cascade + ~3s Hold + Slow Outro Dissolve Wave) */
+.stage-watermark-stroke .wm-char {
+    display: inline-block;
+    color: transparent !important;
+    -webkit-text-stroke: inherit;
+    -webkit-text-stroke-width: inherit;
+    -webkit-text-stroke-color: inherit;
+    paint-order: stroke fill;
+    transform-origin: center bottom;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+    animation: wmCinematicSequence 4.6s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+    animation-delay: calc(var(--char-index, 0) * 0.045s);
+}
+
+.stage-watermark-stroke .wm-char.wm-space {
+    width: 0.35em;
+}
+
+@keyframes wmCinematicSequence {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.76);
+        filter: blur(12px);
+    }
+    10% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+    }
+    74% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+    }
+    86% {
+        opacity: 0.55;
+        transform: translateY(-5px) scale(1.02);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-14px) scale(1.07);
+        filter: blur(10px);
+    }
+}
+
+/* DVD Player Style Horizontal Marquee Scroll for Long Song Titles */
+.stage-watermark-stroke.dvd-scroll {
+    display: inline-flex !important;
+    white-space: nowrap !important;
+    will-change: transform, opacity;
+    animation: dvdMarqueeScroll var(--scroll-duration, 10s) linear forwards !important;
+}
+
+.stage-watermark-stroke.dvd-scroll .wm-char {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+}
+
+@keyframes dvdMarqueeScroll {
+    0% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    3% {
+        opacity: 1;
+    }
+    97% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
 }
 
 

@@ -137,6 +137,6 @@
       "master": null
     }
   },
-  "ddl_active": true,
+  "ddl_active": false,
   "mcp_public_url": "https://exciting-dispatched-nascar-advisors.trycloudflare.com/mcp"
 }

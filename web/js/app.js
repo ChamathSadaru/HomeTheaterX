@@ -797,11 +797,14 @@ export function applyMediaStatus(data) {
     const trackTitle = data.title || "Unknown Title";
     if (titleEl) titleEl.innerText = trackTitle;
     
-    // Track title change to reset local timeline timer
+    // Track title change to reset local timeline timer and announce on stage screen
     if (trackTitle !== currentMediaTitle) {
       currentMediaTitle = trackTitle;
       mediaTrackStartTime = Date.now();
       mediaElapsedOffset = data.position || 0;
+      if (trackTitle && trackTitle !== "Unknown Title") {
+        announceStageSong(trackTitle);
+      }
     }
 
     if (artistEl) {
@@ -973,6 +976,185 @@ let currentStreamMode = "standby"; // "standby" | "stereo" | "surround"
 let lastSurroundActiveTime = 0;
 let lastFrontActiveTime = 0;
 
+// Stage Backdrop Screen / HUD Marquee (Left-to-Right Letter Intro Cascade + ~3s Hold + Outro Dissolve)
+let currentWatermarkText = "";
+let currentWatermarkClass = "";
+let stageMarqueeTimer = null;
+let marqueeIndex = 0;
+let lastAnnouncedSong = "";
+
+export function cleanSongTitle(title) {
+  if (!title || title === "Unknown Title") return "";
+  let clean = title
+    .replace(/\s*[\(\[\{](official\s*)?(music\s*)?(video|audio|lyrics|hd|4k|remastered|explicit|clean|visualizer)[\)\]\}]/gi, "")
+    .replace(/\s*-\s*topic$/gi, "")
+    .replace(/\s*-\s*lyrics$/gi, "")
+    .replace(/\s*\|\s*.*$/gi, "")
+    .trim();
+  if (clean.length > 36) {
+    clean = clean.slice(0, 34).trim() + "..";
+  }
+  return clean.toUpperCase();
+}
+
+export function setStageWatermark(modeText, modeClass, force = false, isScroll = false) {
+  const watermark = document.getElementById("stage-watermark-text");
+  if (!watermark) return;
+
+  if (!force && currentWatermarkText === modeText && currentWatermarkClass === modeClass) {
+    return;
+  }
+
+  currentWatermarkText = modeText;
+  currentWatermarkClass = modeClass;
+
+  // Clear existing characters and reset animation classes cleanly
+  watermark.classList.remove("wm-animating", "dvd-scroll");
+  void watermark.offsetWidth; // Force CSS reflow to cleanly restart keyframe animations
+
+  const chars = Array.from(modeText);
+  const totalChars = chars.length;
+
+  // Consistent massive typography matching 5.1 Surround across ALL modes and songs
+  const fontClasses = "text-6xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px]";
+
+  const isDvdScrollMode = isScroll || modeClass === "mode-song";
+
+  if (isDvdScrollMode) {
+    // DVD Player Style Horizontal Marquee Scroll
+    const scrollDuration = Math.min(14.0, Math.max(9.5, totalChars * 0.45));
+    watermark.style.setProperty("--scroll-duration", `${scrollDuration}s`);
+    watermark.className = `stage-watermark-stroke ${modeClass} dvd-scroll ${fontClasses} font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center`;
+    watermark.innerHTML = "";
+
+    chars.forEach((char) => {
+      const span = document.createElement("span");
+      span.className = "wm-char" + (char === " " ? " wm-space" : "");
+      if (char === " ") {
+        span.innerHTML = "&nbsp;";
+      } else {
+        span.textContent = char;
+      }
+      watermark.appendChild(span);
+    });
+
+    // Schedule next marquee rotation after DVD scroll finishes + 5.5s clean soundstage rest
+    scheduleNextStageScreen(Math.round((scrollDuration + 5.5) * 1000));
+
+  } else {
+    // Standard Cinematic Sequence (Intro Cascade + ~3s Hold + Slow Outro Dissolve Wave)
+    watermark.className = `stage-watermark-stroke ${modeClass} wm-animating ${fontClasses} font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center`;
+    watermark.innerHTML = "";
+
+    chars.forEach((char, idx) => {
+      const span = document.createElement("span");
+      span.className = "wm-char" + (char === " " ? " wm-space" : "");
+      if (char === " ") {
+        span.innerHTML = "&nbsp;";
+      } else {
+        span.textContent = char;
+      }
+      span.style.setProperty("--char-index", idx);
+      span.style.setProperty("--total-chars", totalChars);
+      watermark.appendChild(span);
+    });
+
+    // Schedule next marquee rotation after 4.6s animation + 8.4s rest (~13s)
+    scheduleNextStageScreen(13000);
+  }
+}
+
+window.setStageWatermark = setStageWatermark;
+
+export function scheduleNextStageScreen(delayMs) {
+  if (stageMarqueeTimer) {
+    clearTimeout(stageMarqueeTimer);
+  }
+  stageMarqueeTimer = setTimeout(() => {
+    rotateStageScreen(1);
+  }, delayMs);
+}
+
+window.scheduleNextStageScreen = scheduleNextStageScreen;
+
+export function getStageScreenItems() {
+  const items = [];
+
+  // 1. Current Stream Mode
+  let modeText = "5.1 STANDBY";
+  let modeClass = "mode-standby";
+  if (state.eightd && state.eightd.active) {
+    if (state.eightd.mode === "16d") {
+      modeText = "16D DUAL VORTEX";
+      modeClass = "mode-16d";
+    } else {
+      modeText = "8D SPATIAL";
+      modeClass = "mode-8d";
+    }
+  } else if (state.channelCount <= 2) {
+    modeText = "STEREO 2.0";
+    modeClass = "mode-stereo";
+  } else if (currentStreamMode === "stereo") {
+    modeText = "2.1 STEREO";
+    modeClass = "mode-stereo";
+  } else if (currentStreamMode === "surround") {
+    modeText = "5.1 SURROUND";
+    modeClass = "mode-surround";
+  } else {
+    modeText = "5.1 STANDBY";
+    modeClass = "mode-standby";
+  }
+  items.push({ text: modeText, class: modeClass });
+
+  // 2. Currently Playing Song Title (if media is active)
+  const songTitle = cleanSongTitle(currentMediaTitle);
+  if (windowsMediaActive && songTitle) {
+    items.push({ text: `♫ ${songTitle}`, class: "mode-song", isScroll: true });
+  }
+
+  // 3. Dynamic Power / Watts (Calculated based on master volume & 5.1 soundstage)
+  const liveWatts = Math.max(120, Math.round(((state.masterVolume || 75) / 100) * 850));
+  items.push({ text: `${liveWatts}W PEAK POWER`, class: "mode-watts" });
+
+  // 4. Setup Brand & Acoustics
+  items.push({ text: "HOMETHEATERX", class: "mode-brand" });
+
+  return items;
+}
+
+export function rotateStageScreen(step = 1) {
+  const items = getStageScreenItems();
+  if (!items || items.length === 0) return;
+
+  marqueeIndex = (marqueeIndex + step) % items.length;
+  if (marqueeIndex < 0) marqueeIndex = items.length - 1;
+
+  const currentItem = items[marqueeIndex];
+  setStageWatermark(currentItem.text, currentItem.class, true, !!currentItem.isScroll);
+}
+
+window.rotateStageScreen = rotateStageScreen;
+
+export function restartStageMarqueeTimer() {
+  if (stageMarqueeTimer) {
+    clearTimeout(stageMarqueeTimer);
+  }
+  stageMarqueeTimer = setTimeout(() => {
+    rotateStageScreen(1);
+  }, 13000);
+}
+
+window.restartStageMarqueeTimer = restartStageMarqueeTimer;
+
+export function announceStageSong(rawTitle) {
+  const songTitle = cleanSongTitle(rawTitle);
+  if (!songTitle) return;
+  lastAnnouncedSong = rawTitle;
+  setStageWatermark(`♫ ${songTitle}`, "mode-song", true, true);
+}
+
+window.announceStageSong = announceStageSong;
+
 export function updateStreamTopologyUI(mode) {
   if (mode === true) mode = "stereo";
   if (mode === false) mode = "surround";
@@ -1015,7 +1197,6 @@ export function updateStreamTopologyUI(mode) {
   });
 
   // Update stage backdrop watermark & live stream badge
-  const watermark = document.getElementById("stage-watermark-text");
   const badge = document.getElementById("badge-stream-mode");
 
   let modeText = "5.1 STANDBY";
@@ -1043,10 +1224,9 @@ export function updateStreamTopologyUI(mode) {
     modeClass = "mode-standby";
   }
 
-  if (watermark) {
-    watermark.innerText = modeText;
-    watermark.className = `stage-watermark-stroke ${modeClass} text-6xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px] font-black tracking-[0.12em] uppercase leading-none`;
-  }
+  setStageWatermark(modeText, modeClass);
+  marqueeIndex = 0;
+  restartStageMarqueeTimer();
 
   if (badge) {
     if (state.channelCount <= 2) {
@@ -1493,11 +1673,7 @@ export function applyDeviceTopology(isStereo, deviceName) {
       ddlBtn.title = "Dolby Digital Live (Unavailable for Stereo/Headphones)";
     }
 
-    const watermark = document.getElementById("stage-watermark-text");
-    if (watermark) {
-      watermark.innerText = "STEREO 2.0";
-      watermark.className = "stage-watermark-stroke mode-stereo text-6xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px] font-black tracking-[0.12em] uppercase leading-none";
-    }
+    setStageWatermark("STEREO 2.0", "mode-stereo");
 
     const badge = document.getElementById("badge-stream-mode");
     if (badge) {
@@ -1632,6 +1808,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.body.style.opacity = "1";
+  setStageWatermark("5.1 STANDBY", "mode-standby", true);
+  restartStageMarqueeTimer();
 
   initOscilloscope();
   animateSpeakerPulses();
@@ -1655,6 +1833,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const testBtn = document.getElementById("test-btn");
   if (testBtn) {
     testBtn.addEventListener("click", runSequentialSweep);
+  }
+
+  // Click on stage backdrop to advance to next HUD screen item immediately
+  const stageDeck = document.querySelector(".speaker-deck-stage");
+  if (stageDeck) {
+    stageDeck.addEventListener("click", (e) => {
+      if (
+        !e.target.closest("#speakers-grid") &&
+        !e.target.closest("button") &&
+        !e.target.closest("input") &&
+        !e.target.closest("select")
+      ) {
+        rotateStageScreen(1);
+        restartStageMarqueeTimer();
+      }
+    });
   }
 
   const btnVisMode = document.getElementById("btn-vis-mode");
