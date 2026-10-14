@@ -106,6 +106,8 @@ export async function initWebSocket(handlers = {}) {
         if (handlers.onDdlStatus && typeof payload.ddl_active === "boolean") {
           handlers.onDdlStatus(payload.ddl_active);
         }
+      } else if (payload.type === "profile_changed") {
+        if (handlers.onProfileChanged) handlers.onProfileChanged(payload.profile);
       } else if (payload.type === "full_status") {
         if (handlers.onFullStatus) {
           handlers.onFullStatus(payload);

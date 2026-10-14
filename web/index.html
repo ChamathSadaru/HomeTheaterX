@@ -1997,6 +1997,41 @@
                     </button>
                 </div>
 
+                <!-- ChatGPT / MCP connection -->
+                <section class="bg-zinc-950/40 border border-zinc-900 rounded-2xl px-5 py-4" aria-labelledby="mcp-heading">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 id="mcp-heading" class="text-xs font-bold text-white uppercase tracking-wider">ChatGPT Audio Control</h2>
+                        <span id="mcp-connection-state" class="text-[10px] text-amber-400">Not configured</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-2">Control volume, mute and sound profiles through your HomeTheaterX MCP connection.</p>
+                    <label for="mcp-public-url" class="block text-[11px] text-zinc-300 mt-4 mb-2">Public HTTPS MCP URL</label>
+                    <input id="mcp-public-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://your-server.example/mcp"
+                        class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" aria-describedby="mcp-url-help" />
+                    <p id="mcp-url-help" class="text-[10px] text-zinc-400 mt-2">Paste the address from your authenticated gateway. Saving it does not start a server or connect ChatGPT.</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button id="mcp-save-url" type="button" class="bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg px-3 py-2 text-xs">Save URL</button>
+                        <button id="mcp-copy-url" type="button" disabled class="bg-amber-500 text-black rounded-lg px-3 py-2 text-xs disabled:opacity-40">Copy connection link</button>
+                    </div>
+                    <p id="mcp-feedback" role="status" aria-live="polite" class="text-[11px] text-zinc-300 mt-2"></p>
+                    <div class="mt-3 flex flex-wrap gap-2 items-center">
+                        <button id="mcp-show-key" type="button" class="bg-zinc-800 text-white rounded-lg px-3 py-2 text-xs">Show pairing key</button>
+                        <input id="mcp-pairing-key" type="password" readonly autocomplete="off" aria-label="Private pairing key"
+                            class="hidden flex-1 min-w-0 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+                    </div>
+                    <p class="text-[10px] text-zinc-400 mt-2">Pairing key is available on this laptop only. Enter it on the HomeTheaterX approval page when ChatGPT asks you to sign in.</p>
+                    <details class="mt-3 text-[11px] text-zinc-400">
+                        <summary class="cursor-pointer text-zinc-200">How to connect and sign in</summary>
+                        <ol class="list-decimal pl-5 space-y-2 mt-3">
+                            <li>Run the HomeTheaterX MCP companion on this laptop.</li>
+                            <li>Start the HTTPS tunnel and OAuth companion using Start-ChatGPT-MCP.ps1. Save the generated HTTPS MCP URL here.</li>
+                            <li>In ChatGPT Plugins, add a custom MCP server, paste the copied URL, and choose OAuth. Approve using the pairing key from this laptop.</li>
+                            <li>Alternatively, select a configured OpenAI Secure MCP Tunnel in ChatGPT. That connection uses its tunnel ID, not this URL field.</li>
+                            <li>Test audio status first. Keep the laptop awake and HomeTheaterX running. Account and mobile availability may vary.</li>
+                        </ol>
+                        <p class="mt-3">OAuth mode requires pairing approval and protects every audio-control tool. Test tunnel links change after a restart.</p>
+                    </details>
+                </section>
+
                 <!-- LFE Crossover -->
                 <div
                     class="flex items-center justify-between bg-zinc-950/40 border border-zinc-900 rounded-2xl px-5 py-4">

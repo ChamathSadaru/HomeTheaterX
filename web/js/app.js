@@ -1,5 +1,6 @@
 // Main Coordinator / Bootstrap Module
 import { apiGet, apiPost, showToast } from './api.js';
+import { initMcpSettings } from './mcp_settings.js';
 import { state, ids, channelIndexMap, setUserDragging, lockPollFor } from './state.js';
 import { initOscilloscope, visualizerState } from './visualizer.js';
 import { initRoomCalibrations, applyCalibrationUI } from './calibration.js';
@@ -1284,6 +1285,7 @@ function setToggleUI(btnId, knobId, active) {
 }
 
 async function initAppSettings() {
+  await initMcpSettings();
   const data = await apiGet("/api/settings");
   if (data && data.status === "success") {
     state.settings = data.settings || state.settings;
@@ -1559,7 +1561,15 @@ function initWindowsAudioSync() {
       state.ddlActive = ddlActive;
       updateDdlButtonUI();
     },
+    onProfileChanged: (profile) => {
+      state.settings.active_profile = profile;
+      highlightPreset(profile);
+    },
     onFullStatus: (fullData) => {
+      if (fullData.active_profile) {
+        state.settings.active_profile = fullData.active_profile;
+        highlightPreset(fullData.active_profile);
+      }
       if (fullData.media) {
         applyMediaStatus(fullData.media);
       }

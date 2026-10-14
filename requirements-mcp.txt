@@ -1,0 +1,2 @@
+# Optional bridge; install separately from the desktop audio dependencies.
+mcp==1.30.0

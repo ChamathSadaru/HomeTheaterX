@@ -31,7 +31,7 @@
   "calibration_mode": "sweetspot",
   "active_preset": null,
   "preset_prev_state": {
-    "ddl": true,
+    "ddl": false,
     "eightd": false,
     "sixteend": false,
     "calibration": false
@@ -137,5 +137,6 @@
       "master": null
     }
   },
-  "ddl_active": true
+  "ddl_active": true,
+  "mcp_public_url": "https://exciting-dispatched-nascar-advisors.trycloudflare.com/mcp"
 }

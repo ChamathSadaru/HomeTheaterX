@@ -393,6 +393,14 @@ class AudioBackend:
         except Exception:
             return False
 
+    def set_mute(self, enabled):
+        """Set an explicit mute state; raise if hardware cannot be updated."""
+        safe_coinit()
+        if not self.volume_interface:
+            raise RuntimeError('No active audio output')
+        self.volume_interface.SetMute(bool(enabled), None)
+        return bool(self.volume_interface.GetMute())
+
     def toggle_mute(self):
         """Toggles mute state, returns new state (True if muted, False otherwise)."""
         safe_coinit()

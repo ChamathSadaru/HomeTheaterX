@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler
 import config_manager
 import startup_manager
 from services import apo_service, dolby_service, media_service, update_service, bluetooth_service
+from services.mcp_connection import connection_info, validate_public_url
 
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
     BASE_DIR = sys._MEIPASS
@@ -35,6 +36,7 @@ class AudioControlHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
@@ -53,8 +55,12 @@ class AudioControlHandler(BaseHTTPRequestHandler):
             candidate = os.path.normpath(os.path.join(WEB_DIR, clean_path))
 
         # Containment check: resolved path must stay within WEB_DIR/BASE_DIR
-        allowed_roots = (os.path.realpath(WEB_DIR), os.path.realpath(BASE_DIR))
+        # Do not expose source, settings or encrypted pairing storage as static files.
+        root_assets = ('favicon.ico', 'icon.ico', 'samsung_splash.jpg', 'samsung_splash.png', 'Splash.jpg', 'Splash.png')
+        allowed_roots = (os.path.realpath(WEB_DIR),)
         real_candidate = os.path.realpath(candidate)
+        if url_path.lstrip('/').split('?')[0] in root_assets:
+            return candidate
         if not any(real_candidate == root or real_candidate.startswith(root + os.sep) for root in allowed_roots):
             return None
         return candidate
@@ -189,7 +195,8 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                     "eightd_apo_active": eightd_active,
                     "sixteend_apo_active": sixteend_active,
                     "ddl_active": ddl_active,
-                    "active_preset": config_manager.get("active_preset")
+                    "active_preset": config_manager.get("active_preset"),
+                    "active_profile": config_manager.get("active_profile", "User")
                 })
                 return
 
@@ -211,6 +218,18 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                     "devices": devices,
                     "active_device": self.backend.current_device_name
                 })
+                return
+
+            if path_only == "/api/mcp/pairing":
+                if self.client_address[0] not in ('127.0.0.1', '::1'):
+                    self._send_json({"status": "error", "message": "Pairing key is available on this laptop only"}, 403)
+                    return
+                from services.mcp_pairing import owner_key
+                self._send_json({"status": "success", "pairing_key": owner_key()})
+                return
+
+            if path_only == "/api/mcp/connection":
+                self._send_json({"status": "success", **connection_info(config_manager.get_all())})
                 return
 
             if path_only == "/api/settings":
@@ -335,12 +354,14 @@ class AudioControlHandler(BaseHTTPRequestHandler):
 
             elif path_only == "/api/master_volume":
                 vol = data.get("volume")
-                if vol is not None:
-                    self.backend.set_master_volume(vol)
+                if isinstance(vol, (int, float)) and not isinstance(vol, bool) and 0 <= vol <= 100:
+                    if not self.backend.set_master_volume(vol):
+                        self._send_json({"status": "error", "message": "Audio output unavailable"}, 503)
+                        return
                     response = {"status": "success"}
                     status_code = 200
                 else:
-                    response = {"status": "error", "message": "Missing volume parameter"}
+                    response = {"status": "error", "message": "Volume must be between 0 and 100"}
                     status_code = 400
 
             elif path_only == "/api/channel_volume":
@@ -403,6 +424,20 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 else:
                     response = {"status": "error", "message": "Missing title or message"}
                     status_code = 400
+
+            elif path_only == "/api/set_mute":
+                enabled = data.get("enabled")
+                if not isinstance(enabled, bool):
+                    response = {"status": "error", "message": "enabled must be a boolean"}
+                    status_code = 400
+                else:
+                    try:
+                        muted = self.backend.set_mute(enabled)
+                        response = {"status": "success", "muted": muted}
+                        status_code = 200
+                    except Exception:
+                        response = {"status": "error", "message": "Audio output unavailable"}
+                        status_code = 503
 
             elif path_only == "/api/toggle_mute":
                 new_mute = self.backend.toggle_mute()
@@ -522,6 +557,19 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 else:
                     response = {"status": "error", "message": "Missing channel parameter"}
                     status_code = 400
+
+            elif path_only == "/api/mcp/connection":
+                if not isinstance(data, dict):
+                    self._send_json({"status": "error", "message": "Expected a connection URL"}, 400)
+                    return
+                try:
+                    url = validate_public_url(data.get('public_url', ''))
+                except ValueError as exc:
+                    self._send_json({"status": "error", "message": str(exc)}, 400)
+                    return
+                config_manager.set('mcp_public_url', url)
+                response = {"status": "success", **connection_info(config_manager.get_all())}
+                status_code = 200
 
             elif path_only == "/api/settings/update":
                 allowed_keys = {
@@ -671,6 +719,9 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                     }
                     status_code = 200
             elif path_only == "/api/profile/apply":
+                if not self.backend.volume_interface:
+                    self._send_json({"status": "error", "message": "Audio output unavailable"}, 503)
+                    return
                 profile = data.get("profile")
                 if profile in ["Movie", "Music", "Game", "Night", "Concert", "Vocal", "Sports", "Club", "User"]:
                     if profile == "User":
@@ -1035,6 +1086,8 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 self._send_json(res, 200)
                 return
 
+            if path_only == "/api/profile/apply" and status_code == 200 and self.ws_manager:
+                self.ws_manager.broadcast_sync({"type": "profile_changed", "profile": response['profile']})
             self._send_json(response, status_code)
         except (BrokenPipeError, ConnectionResetError):
             pass
