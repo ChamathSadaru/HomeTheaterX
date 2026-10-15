@@ -173,6 +173,7 @@ def main():
             try:
                 if ui_manager.window:
                     ui_manager.window.show()
+                    threading.Timer(0.2, lambda: ui_manager.window.evaluate_js("window.runSpeakerWiringIntro && window.runSpeakerWiringIntro(true);")).start()
             except Exception:
                 pass
             ui_manager.destroy_splash()

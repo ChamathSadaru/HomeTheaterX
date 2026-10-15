@@ -4,6 +4,9 @@
   "last_device": "Samsung Home Theater 5.1 (HD Audio Driver for Display Audio)",
   "crossover_hz": 80,
   "minimize_to_tray_on_close": true,
+  "receiver_brand": "SONY",
+  "receiver_model": "STR-DH790",
+  "receiver_watts": 725,
   "calibration_enabled": false,
   "calibration_focus_x": 200,
   "calibration_focus_y": 239.00735294117646,
@@ -137,6 +140,6 @@
       "master": null
     }
   },
-  "ddl_active": false,
+  "ddl_active": true,
   "mcp_public_url": "https://exciting-dispatched-nascar-advisors.trycloudflare.com/mcp"
 }

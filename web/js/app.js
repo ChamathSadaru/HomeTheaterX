@@ -1015,8 +1015,8 @@ export function setStageWatermark(modeText, modeClass, force = false, isScroll =
   const chars = Array.from(modeText);
   const totalChars = chars.length;
 
-  // Consistent massive typography matching 5.1 Surround across ALL modes and songs
-  const fontClasses = "text-6xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px]";
+  // Consistent typography locked to exact Image 2 proportion (never overflows on maximized screens)
+  const fontClasses = "text-6xl sm:text-7xl md:text-[92px]";
 
   const isDvdScrollMode = isScroll || modeClass === "mode-song";
 
@@ -1106,18 +1106,37 @@ export function getStageScreenItems() {
   }
   items.push({ text: modeText, class: modeClass });
 
-  // 2. Currently Playing Song Title (if media is active)
-  const songTitle = cleanSongTitle(currentMediaTitle);
-  if (windowsMediaActive && songTitle) {
-    items.push({ text: `♫ ${songTitle}`, class: "mode-song", isScroll: true });
+  // Check if ANY media / audio stream is currently actively playing
+  const isMediaPlaying = (
+    currentStreamMode === "surround" ||
+    currentStreamMode === "stereo" ||
+    window.mediaPlayerIsPlaying ||
+    (state.windowsAudioPeak && state.windowsAudioPeak > 0.005)
+  );
+
+  // If ANY media is playing, dynamically rotate through Song, AV Receiver Brand & Model, and RMS Watts!
+  if (isMediaPlaying) {
+    // 2. Currently Playing Song Title (DVD Player scroll if long)
+    const songTitle = cleanSongTitle(currentMediaTitle);
+    if (windowsMediaActive && songTitle) {
+      items.push({ text: `♫ ${songTitle}`, class: "mode-song", isScroll: true });
+    }
+
+    // 3. Saved AV Receiver Brand & Model (e.g. SONY STR-DH790)
+    const recBrand = (state.settings && state.settings.receiver_brand ? state.settings.receiver_brand.trim() : "") ||
+      localStorage.getItem("receiver_brand") || "SONY";
+    const recModel = (state.settings && state.settings.receiver_model ? state.settings.receiver_model.trim() : "") ||
+      localStorage.getItem("receiver_model") || "STR-DH790";
+    if (recBrand || recModel) {
+      const fullReceiverName = `${recBrand} ${recModel}`.trim().toUpperCase();
+      items.push({ text: fullReceiverName, class: "mode-brand" });
+    }
+
+    // 4. Saved AV Receiver RMS Power / Watts (W ගණන - e.g. 725W RMS POWER)
+    const rmsWatts = Number(state.settings && state.settings.receiver_watts ? state.settings.receiver_watts :
+      localStorage.getItem("receiver_watts")) || 725;
+    items.push({ text: `${rmsWatts}W RMS POWER`, class: "mode-watts" });
   }
-
-  // 3. Dynamic Power / Watts (Calculated based on master volume & 5.1 soundstage)
-  const liveWatts = Math.max(120, Math.round(((state.masterVolume || 75) / 100) * 850));
-  items.push({ text: `${liveWatts}W PEAK POWER`, class: "mode-watts" });
-
-  // 4. Setup Brand & Acoustics
-  items.push({ text: "HOMETHEATERX", class: "mode-brand" });
 
   return items;
 }
@@ -1568,6 +1587,70 @@ async function initAppSettings() {
       );
     });
   }
+
+  // AV Receiver Hardware Profile Settings
+  const recBrandInput = document.getElementById("setting-receiver-brand");
+  const recModelInput = document.getElementById("setting-receiver-model");
+  const recWattsInput = document.getElementById("setting-receiver-watts");
+  const recPreviewBadge = document.getElementById("badge-receiver-preview");
+  const btnSaveReceiver = document.getElementById("btn-save-receiver-profile");
+
+  const updateReceiverPreviewUI = (brand, model, watts) => {
+    if (recPreviewBadge) {
+      const b = (brand || "SONY").trim().toUpperCase();
+      const m = (model || "STR-DH790").trim().toUpperCase();
+      const w = Number(watts) || 725;
+      recPreviewBadge.innerText = `${b} ${m} • ${w}W RMS`;
+    }
+  };
+
+  const initialBrand = (state.settings && state.settings.receiver_brand) || localStorage.getItem("receiver_brand") || "SONY";
+  const initialModel = (state.settings && state.settings.receiver_model) || localStorage.getItem("receiver_model") || "STR-DH790";
+  const initialWatts = (state.settings && state.settings.receiver_watts) || Number(localStorage.getItem("receiver_watts")) || 725;
+
+  if (recBrandInput) recBrandInput.value = initialBrand;
+  if (recModelInput) recModelInput.value = initialModel;
+  if (recWattsInput) recWattsInput.value = initialWatts;
+  updateReceiverPreviewUI(initialBrand, initialModel, initialWatts);
+
+  if (btnSaveReceiver) {
+    btnSaveReceiver.addEventListener("click", async () => {
+      const brand = (recBrandInput ? recBrandInput.value : "").trim().toUpperCase() || "SONY";
+      const model = (recModelInput ? recModelInput.value : "").trim().toUpperCase() || "STR-DH790";
+      const watts = Number(recWattsInput ? recWattsInput.value : 725) || 725;
+
+      // Persist in localStorage and state for instant reactivity
+      localStorage.setItem("receiver_brand", brand);
+      localStorage.setItem("receiver_model", model);
+      localStorage.setItem("receiver_watts", String(watts));
+      if (!state.settings) state.settings = {};
+      state.settings.receiver_brand = brand;
+      state.settings.receiver_model = model;
+      state.settings.receiver_watts = watts;
+
+      updateReceiverPreviewUI(brand, model, watts);
+
+      // Save to backend JSON config
+      const res = await apiPost("/api/settings/update", {
+        receiver_brand: brand,
+        receiver_model: model,
+        receiver_watts: watts
+      });
+
+      if (res && res.status === "success") {
+        state.settings = { ...state.settings, ...res.settings };
+      }
+
+      showToast(
+        "AV Receiver Profile Saved",
+        `${brand} ${model} (${watts}W RMS) is now active for live soundstage display.`,
+        "brand-amber"
+      );
+
+      // Refresh marquee rotation immediately
+      restartStageMarqueeTimer();
+    });
+  }
 }
 
 function initTabsNavigation() {
@@ -1784,6 +1867,108 @@ function initWindowsAudioSync() {
   }
 }
 
+// --- Cinematic Speaker Wiring Startup Sequence ---
+let introTimeouts = [];
+let hasIntroRunOnce = false;
+
+export function runSpeakerWiringIntro(force = false) {
+  if (hasIntroRunOnce && !force) return;
+  hasIntroRunOnce = true;
+
+  // Clear any pending intro timers
+  introTimeouts.forEach(t => clearTimeout(t));
+  introTimeouts = [];
+
+  const channelSequence = ["surroundL", "towerL", "subwoofer", "center", "towerR", "surroundR"];
+
+  // 1. Initial State: Hide all speaker units and reset dual wires
+  channelSequence.forEach(id => {
+    const speakerWrap = document.getElementById("speaker-wrapper-" + id);
+    if (speakerWrap) {
+      speakerWrap.classList.add("speaker-unit-intro-hidden");
+      speakerWrap.classList.remove("speaker-unit-intro-poweron");
+    }
+    const wirePos = document.getElementById("wire-pos-" + id);
+    const wireNeg = document.getElementById("wire-neg-" + id);
+    if (wirePos) {
+      wirePos.classList.remove("wire-drawn");
+      void wirePos.getBoundingClientRect(); // force layout reflow
+    }
+    if (wireNeg) {
+      wireNeg.classList.remove("wire-drawn");
+      void wireNeg.getBoundingClientRect(); // force layout reflow
+    }
+
+    const wireZone = document.getElementById("wires-" + id);
+    if (wireZone) wireZone.classList.remove("wires-settled");
+  });
+
+  // Stagger each channel connection sequentially
+  const stepDelay = 360; // ms per channel
+  const drawDuration = 340; // ms for dual wires to animate upwards
+
+  channelSequence.forEach((id, index) => {
+    const startDelay = 120 + (index * stepDelay);
+
+    // Step A: Trace dual speaker wires upward from slider to speaker terminals
+    introTimeouts.push(setTimeout(() => {
+      const wirePos = document.getElementById("wire-pos-" + id);
+      const wireNeg = document.getElementById("wire-neg-" + id);
+      if (wirePos) wirePos.classList.add("wire-drawn");
+      if (wireNeg) wireNeg.classList.add("wire-drawn");
+    }, startDelay));
+
+    // Step B: Wires connect to terminals -> Speaker cabinet powers ON with glow flash
+    introTimeouts.push(setTimeout(() => {
+      const speakerWrap = document.getElementById("speaker-wrapper-" + id);
+      if (speakerWrap) {
+        speakerWrap.classList.remove("speaker-unit-intro-hidden");
+        speakerWrap.classList.add("speaker-unit-intro-poweron");
+        // Clear intro class after animation completes so pulse transforms work seamlessly
+        setTimeout(() => {
+          speakerWrap.classList.remove("speaker-unit-intro-poweron");
+        }, 550);
+      }
+
+      // Flash the channel glow light momentarily
+      const glowLight = document.getElementById("glow-light-" + id);
+      if (glowLight) {
+        glowLight.classList.add("speaker-power-flash");
+        setTimeout(() => {
+          glowLight.classList.remove("speaker-power-flash");
+        }, 650);
+      }
+
+      // If subwoofer, also pulse neon ring
+      if (id === "subwoofer") {
+        const neonRing = document.getElementById("subwoofer-neon-ring");
+        if (neonRing) {
+          neonRing.setAttribute("stroke-width", "2.5");
+          neonRing.setAttribute("opacity", "0.9");
+          setTimeout(() => {
+            neonRing.setAttribute("stroke-width", "0");
+            neonRing.setAttribute("opacity", "0");
+          }, 500);
+        }
+      }
+    }, startDelay + drawDuration));
+  });
+
+  // Step C: When all 6 channels are connected, settle wires to 3% ambient transparency
+  const totalIntroTime = 120 + (channelSequence.length * stepDelay) + drawDuration + 250;
+  introTimeouts.push(setTimeout(() => {
+    channelSequence.forEach(id => {
+      const wireZone = document.getElementById("wires-" + id);
+      if (wireZone) {
+        wireZone.classList.add("wires-settled");
+      }
+    });
+  }, totalIntroTime));
+}
+
+// Expose globally for pywebview window reveal and manual testing
+window.runSpeakerWiringIntro = runSpeakerWiringIntro;
+
 // DOMContentLoaded Bootstrap
 document.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
@@ -1810,6 +1995,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.style.opacity = "1";
   setStageWatermark("5.1 STANDBY", "mode-standby", true);
   restartStageMarqueeTimer();
+
+  // If in browser outside pywebview, trigger intro after brief reveal delay
+  setTimeout(() => {
+    runSpeakerWiringIntro();
+  }, 600);
 
   initOscilloscope();
   animateSpeakerPulses();

@@ -70,7 +70,10 @@ export const state = {
   settings: {
     notifications_enabled: true,
     minimize_to_tray_on_close: true,
-    calibration_mode: "sweetspot"
+    calibration_mode: "sweetspot",
+    receiver_brand: "SONY",
+    receiver_model: "STR-DH790",
+    receiver_watts: 725
   },
   startupEnabled: false
 };

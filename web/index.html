@@ -615,7 +615,7 @@
                     <div id="stage-watermark-wrap"
                         class="absolute top-[65px] bottom-[140px] inset-x-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
                         <span id="stage-watermark-text"
-                            class="stage-watermark-stroke mode-standby wm-animating text-6xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px] font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center">
+                            class="stage-watermark-stroke mode-standby wm-animating text-6xl sm:text-7xl md:text-[92px] font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center">
                             <span class="wm-char" style="--char-index: 0">5</span>
                             <span class="wm-char" style="--char-index: 1">.</span>
                             <span class="wm-char" style="--char-index: 2">1</span>
@@ -636,9 +636,9 @@
 
                         <!-- Channel 1: Surround L -->
                         <div id="card-surroundL"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-surroundL"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 80px; height: 112px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -681,23 +681,69 @@
                                     <rect x="32" y="95" width="36" height="8" rx="2.5" fill="#000000" />
                                     <path d="M 20,40 L 80,40 L 88,34 L 68,18 L 32,18 L 12,34 Z"
                                         fill="rgba(25,25,30,0.95)" stroke="#52525b" stroke-width="2" />
+                                 </svg>
+                            </div>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-surroundL" class="speaker-wires-zone relative w-20 h-24 -mt-3 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 80 96" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-surroundL" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-surroundL" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-surroundL" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="29" y="88" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="45" y="88" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="32" cy="91" r="1.4" fill="#ef4444" />
+                                    <circle cx="48" cy="91" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="30" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="44" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="33" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="47" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-surroundL" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 32,96 C 21,68 45,28 33,0"
+                                        fill="none" stroke="url(#wire-grad-pos-surroundL)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-surroundL)" />
+                                    <path id="wire-neg-surroundL" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 48,96 C 59,68 35,28 47,0"
+                                        fill="none" stroke="url(#wire-grad-neg-surroundL)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-surroundL)" />
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span
-                                    class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Surround
-                                    L</span>
-                            </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-surroundL"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-surroundL" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-surroundL"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Surround L</span>
                                     <span id="val-surroundL"
-                                        class="text-xs font-black tracking-wider text-amber-500">75%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">75%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -716,9 +762,9 @@
 
                         <!-- Channel 2: Tower L -->
                         <div id="card-towerL"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-towerL"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 80px; height: 210px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -773,21 +819,67 @@
                                     <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span id="lbl-towerL"
-                                    class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Tower
-                                    L</span>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-towerL" class="speaker-wires-zone relative w-20 h-14 -mt-2 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 80 56" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-towerL" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-towerL" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-towerL" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="29" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="45" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="32" cy="51" r="1.4" fill="#ef4444" />
+                                    <circle cx="48" cy="51" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="30" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="44" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="33" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="47" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-towerL" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 32,56 C 23,38 41,18 33,0"
+                                        fill="none" stroke="url(#wire-grad-pos-towerL)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-towerL)" />
+                                    <path id="wire-neg-towerL" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 48,56 C 57,38 39,18 47,0"
+                                        fill="none" stroke="url(#wire-grad-neg-towerL)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-towerL)" />
+                                </svg>
                             </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-towerL"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-towerL" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-towerL"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Tower L</span>
                                     <span id="val-towerL"
-                                        class="text-xs font-black tracking-wider text-amber-500">80%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">80%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -806,9 +898,9 @@
 
                         <!-- Channel 3: Subwoofer -->
                         <div id="card-subwoofer"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-subwoofer"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 96px; height: 160px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -861,7 +953,7 @@
                                         <linearGradient id="funnel-highlight-grad-sub" x1="0%" y1="1%" x2="0%" y2="0%">
                                             <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
                                             <stop offset="40%" stop-color="#ffffff" stop-opacity="0.15" />
-                                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
                                         </linearGradient>
                                         <linearGradient id="cabinet-highlight-sub" x1="0%" y1="0%" x2="100%" y2="0%">
                                             <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
@@ -901,20 +993,67 @@
                                     </g>
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span
-                                    class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Subwoofer</span>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-subwoofer" class="speaker-wires-zone relative w-24 h-20 -mt-3 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 96 80" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-subwoofer" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-subwoofer" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-subwoofer" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="36" y="72" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="54" y="72" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="39" cy="75" r="1.4" fill="#ef4444" />
+                                    <circle cx="57" cy="75" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="37" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="53" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="40" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="56" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-subwoofer" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 39,80 C 27,54 51,26 40,0"
+                                        fill="none" stroke="url(#wire-grad-pos-subwoofer)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-subwoofer)" />
+                                    <path id="wire-neg-subwoofer" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 57,80 C 69,54 45,26 56,0"
+                                        fill="none" stroke="url(#wire-grad-neg-subwoofer)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-subwoofer)" />
+                                </svg>
                             </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-subwoofer"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-subwoofer" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-subwoofer"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Subwoofer</span>
                                     <span id="val-subwoofer"
-                                        class="text-xs font-black tracking-wider text-amber-500">100%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">100%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -939,9 +1078,9 @@
 
                         <!-- Channel 4: Center Channel -->
                         <div id="card-center"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-center"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 136px; height: 78px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -979,20 +1118,67 @@
                                     </g>
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Center
-                                    Channel</span>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-center" class="speaker-wires-zone relative w-32 h-32 -mt-3 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 128 128" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-center" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-center" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-center" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="52" y="120" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="70" y="120" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="55" cy="123" r="1.4" fill="#ef4444" />
+                                    <circle cx="73" cy="123" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="53" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="69" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="56" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="72" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-center" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 55,128 C 41,86 69,42 56,0"
+                                        fill="none" stroke="url(#wire-grad-pos-center)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-center)" />
+                                    <path id="wire-neg-center" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 73,128 C 87,86 59,42 72,0"
+                                        fill="none" stroke="url(#wire-grad-neg-center)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-center)" />
+                                </svg>
                             </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-center"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-center" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-center"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Center</span>
                                     <span id="val-center"
-                                        class="text-xs font-black tracking-wider text-amber-500">85%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">85%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -1011,9 +1197,9 @@
 
                         <!-- Channel 5: Tower R -->
                         <div id="card-towerR"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-towerR"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 80px; height: 210px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -1068,21 +1254,67 @@
                                     <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span id="lbl-towerR"
-                                    class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Tower
-                                    R</span>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-towerR" class="speaker-wires-zone relative w-20 h-14 -mt-2 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 80 56" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-towerR" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-towerR" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-towerR" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="29" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="45" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="32" cy="51" r="1.4" fill="#ef4444" />
+                                    <circle cx="48" cy="51" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="30" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="44" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="33" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="47" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-towerR" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 32,56 C 23,38 41,18 33,0"
+                                        fill="none" stroke="url(#wire-grad-pos-towerR)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-towerR)" />
+                                    <path id="wire-neg-towerR" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 48,56 C 57,38 39,18 47,0"
+                                        fill="none" stroke="url(#wire-grad-neg-towerR)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-towerR)" />
+                                </svg>
                             </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-towerR"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-towerR" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-towerR"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Tower R</span>
                                     <span id="val-towerR"
-                                        class="text-xs font-black tracking-wider text-amber-500">80%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">80%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -1101,9 +1333,9 @@
 
                         <!-- Channel 6: Surround R -->
                         <div id="card-surroundR"
-                            class="flex flex-col items-center justify-end gap-5 text-center group transition-all duration-300">
+                            class="flex flex-col items-center justify-end gap-0 text-center group transition-all duration-300 relative">
                             <div id="speaker-wrapper-surroundR"
-                                class="transition-all duration-100 flex items-center justify-center relative cursor-pointer"
+                                class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
                                 style="width: 80px; height: 112px;">
                                 <div
                                     class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
@@ -1148,21 +1380,67 @@
                                         fill="rgba(25,25,30,0.95)" stroke="#52525b" stroke-width="2" />
                                 </svg>
                             </div>
-                            <div class="font-mono text-center">
-                                <span
-                                    class="text-sm font-semibold text-zinc-400 tracking-wider block uppercase">Surround
-                                    R</span>
+
+                            <!-- Dual Hi-Fi Speaker Wires Zone (Directly connects speaker baffle to fader card) -->
+                            <div id="wires-surroundR" class="speaker-wires-zone relative w-20 h-24 -mt-3 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                <svg viewBox="0 0 80 96" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="wire-glow-surroundR" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="2.2" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <linearGradient id="wire-grad-pos-surroundR" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#b45309" />
+                                            <stop offset="50%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#fef08a" />
+                                        </linearGradient>
+                                        <linearGradient id="wire-grad-neg-surroundR" x1="0%" y1="100%" x2="0%" y2="0%">
+                                            <stop offset="0%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#f59e0b" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Bottom binding posts (where wire emerges right at top of fader card) -->
+                                    <rect x="29" y="88" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="45" y="88" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="32" cy="91" r="1.4" fill="#ef4444" />
+                                    <circle cx="48" cy="91" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Top speaker terminals (tucked behind speaker baffle) -->
+                                    <rect x="30" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <rect x="44" y="0" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                    <circle cx="33" cy="4" r="1.4" fill="#ef4444" />
+                                    <circle cx="47" cy="4" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+
+                                    <!-- Dual Hi-Fi Cables (emerges right from card into speaker baffle) -->
+                                    <path id="wire-pos-surroundR" class="speaker-cable-wire wire-pos"
+                                        pathLength="100"
+                                        d="M 32,96 C 21,68 45,28 33,0"
+                                        fill="none" stroke="url(#wire-grad-pos-surroundR)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-surroundR)" />
+                                    <path id="wire-neg-surroundR" class="speaker-cable-wire wire-neg"
+                                        pathLength="100"
+                                        d="M 48,96 C 59,68 35,28 47,0"
+                                        fill="none" stroke="url(#wire-grad-neg-surroundR)" stroke-width="2.6" stroke-linecap="round"
+                                        filter="url(#wire-glow-surroundR)" />
+                                </svg>
                             </div>
+
                             <div
-                                class="fader-card w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                class="fader-card relative z-10 w-full max-w-[150px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 py-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
                                 <div class="flex items-center justify-between font-mono w-full px-0.5">
                                     <button id="mute-chan-surroundR"
-                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer"
+                                        class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
                                         title="Mute Channel">
                                         <i id="mute-icon-surroundR" class="fa-solid fa-volume-high text-[8px]"></i>
                                     </button>
+                                    <span id="lbl-surroundR"
+                                        class="text-[10px] font-extrabold tracking-wider text-zinc-300 uppercase truncate px-1 select-none">Surround R</span>
                                     <span id="val-surroundR"
-                                        class="text-xs font-black tracking-wider text-amber-500">75%</span>
+                                        class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">75%</span>
                                 </div>
                                 <div class="relative w-full h-4 flex items-center">
                                     <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
@@ -2040,6 +2318,53 @@
                         </ol>
                         <p class="mt-3">OAuth mode requires pairing approval and protects every audio-control tool. Test tunnel links change after a restart.</p>
                     </details>
+                </section>
+
+                <!-- AV Receiver Hardware Profile -->
+                <section class="bg-zinc-950/40 border border-zinc-900 rounded-2xl px-5 py-4" aria-labelledby="receiver-profile-heading">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-server text-amber-500 text-sm"></i>
+                            <h2 id="receiver-profile-heading" class="text-xs font-bold text-white uppercase tracking-wider">AV Receiver Hardware Profile</h2>
+                        </div>
+                        <span id="badge-receiver-preview" class="text-[9px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-bold uppercase">SONY STR-DH790 • 725W RMS</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mb-4">Configure your connected AV Receiver brand, model, and true RMS wattage. These specs will dynamically display across the Soundstage Marquee during media playback.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- Brand -->
+                        <div>
+                            <label for="setting-receiver-brand" class="block text-[10px] text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Brand Name</label>
+                            <input id="setting-receiver-brand" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. SONY, YAMAHA, PIONEER"
+                                class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white uppercase font-mono transition-colors" />
+                        </div>
+
+                        <!-- Model -->
+                        <div>
+                            <label for="setting-receiver-model" class="block text-[10px] text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">Model / Serial</label>
+                            <input id="setting-receiver-model" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. STR-DH790, RX-V6A"
+                                class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white uppercase font-mono transition-colors" />
+                        </div>
+
+                        <!-- RMS Watts -->
+                        <div>
+                            <label for="setting-receiver-watts" class="block text-[10px] text-zinc-400 uppercase tracking-wider mb-1.5 font-bold">RMS Power (Watts)</label>
+                            <div class="relative">
+                                <input id="setting-receiver-watts" type="number" min="50" max="5000" step="25" placeholder="725"
+                                    class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-white font-mono transition-colors pr-14" />
+                                <span class="absolute right-3 top-2 text-[10px] text-zinc-500 font-mono pointer-events-none">W RMS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-zinc-900/80">
+                        <p class="text-[10px] text-zinc-500 font-mono">Updates live soundstage stage screen marquee while media is playing.</p>
+                        <button id="btn-save-receiver-profile" type="button"
+                            class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold font-mono uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-amber-500/10">
+                            <i class="fa-solid fa-floppy-disk text-[11px]"></i>
+                            <span>Save Profile</span>
+                        </button>
+                    </div>
                 </section>
 
                 <!-- LFE Crossover -->
