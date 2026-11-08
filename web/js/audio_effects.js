@@ -73,16 +73,19 @@ export function updateFaderUI(id, value) {
   const thumb = document.getElementById('thumb-' + id);
   const muteIcon = document.getElementById('mute-icon-' + id);
 
+  // Startup owns the displayed trim; its temporary hardware mute must not mask it.
+  const displayMuted = state.isSystemMuted && !state.startupAnimating;
+
   if (valDisplay) {
-    valDisplay.innerText = state.isSystemMuted ? "MUTE" : value + "%";
+    valDisplay.innerText = displayMuted ? "MUTE" : value + "%";
   }
 
-  const fillPercent = state.isSystemMuted ? 0 : value;
+  const fillPercent = displayMuted ? 0 : value;
   if (track) track.style.width = fillPercent + "%";
   if (thumb) thumb.style.left = fillPercent + "%";
 
   if (muteIcon) {
-    if (value === 0 || state.isSystemMuted) {
+    if (value === 0 || displayMuted) {
       muteIcon.className = "fa-solid fa-volume-xmark text-[8px] text-red-500";
     } else {
       muteIcon.className = "fa-solid fa-volume-high text-[8px] text-zinc-650";

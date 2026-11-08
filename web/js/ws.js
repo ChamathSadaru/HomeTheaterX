@@ -81,6 +81,13 @@ export async function initWebSocket(handlers = {}) {
 
       // Handle Core Events
       if (payload.type === "audio_peak") {
+        const bass = payload.bass;
+        state.bass = {
+          energy: Number.isFinite(bass?.energy) ? bass.energy : 0,
+          onset: Number.isFinite(bass?.onset) ? bass.onset : 0,
+          available: bass?.available === true,
+          source: bass?.source || 'unavailable', updatedAt: performance.now()
+        };
         if (typeof payload.peak === "number") {
           state.windowsAudioPeak = state.windowsAudioPeak * 0.25 + payload.peak * 0.75;
         }
@@ -128,6 +135,7 @@ export async function initWebSocket(handlers = {}) {
   };
 
   socket.onclose = (event) => {
+    state.bass = { energy: 0, onset: 0, available: false, source: 'unavailable', updatedAt: 0 };
     console.warn(`[WS] Connection closed (code: ${event.code}). Scheduling reconnect...`);
     isConnected = false;
     scheduleReconnect(handlers);

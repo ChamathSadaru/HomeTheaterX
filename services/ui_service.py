@@ -241,7 +241,7 @@ class UIManager:
 
         self.window = webview.create_window(
             title="HomeTheaterX",
-            url=f"http://localhost:{port}",
+            url=f"http://localhost:{port}/?desktop=1",
             width=win_w,
             height=win_h,
             min_size=(960, 600),

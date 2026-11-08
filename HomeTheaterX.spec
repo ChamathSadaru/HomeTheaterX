@@ -2,6 +2,9 @@
 
 import os
 import sys
+from PyInstaller.utils.hooks import collect_all
+
+loopback_datas, loopback_binaries, loopback_imports = collect_all('pyaudiowpatch')
 
 block_cipher = None
 
@@ -46,9 +49,9 @@ hidden_imports = [
 a = Analysis(
     ['web_server.py'],
     pathex=[],
-    binaries=[],
-    datas=added_files,
-    hiddenimports=hidden_imports,
+    binaries=loopback_binaries,
+    datas=added_files + loopback_datas,
+    hiddenimports=hidden_imports + loopback_imports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

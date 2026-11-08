@@ -32,18 +32,6 @@ else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(BASE_DIR, "web")
 
-# Load initial devices and select default (or last-used) output device
-device_names = backend.refresh_devices()
-default_name = backend.get_default_device_name()
-preferred_name = config_manager.get("last_device") or default_name
-if device_names:
-    if preferred_name in device_names:
-        backend.activate_device(preferred_name)
-    elif default_name in device_names:
-        backend.activate_device(default_name)
-    else:
-        backend.activate_device(device_names[0])
-
 # Global configuration
 PORT = 5000
 server_instance = None
@@ -124,6 +112,20 @@ def main():
     except Exception:
         pass
 
+    # Only the application child owns audio; the supervisor must never open
+    # endpoints or run a second master-volume lock.
+    # Load initial devices and select default (or last-used) output device
+    device_names = backend.refresh_devices()
+    default_name = backend.get_default_device_name()
+    preferred_name = config_manager.get("last_device") or default_name
+    if device_names:
+        if preferred_name in device_names:
+            backend.activate_device(preferred_name)
+        elif default_name in device_names:
+            backend.activate_device(default_name)
+        else:
+            backend.activate_device(device_names[0])
+
     # Initialize UI Service manager
     ui_manager = ui_service.UIManager(backend, config_manager, startup_manager, notify_if_enabled)
     AudioControlHandler.ui_manager = ui_manager
@@ -162,6 +164,12 @@ def main():
         if ws_manager:
             ws_manager.broadcast_sync({"type": "ddl_status", "ddl_active": is_on})
         
+        # Silence channel trims before the splash; the intro restores them sequentially.
+        try:
+            backend.startup_audio.prepare()
+        except Exception as exc:
+            print(f"[Startup] Channel preparation failed: {exc}")
+
         # Display splash screen
         splash_thread = threading.Thread(target=ui_manager.run_splash_screen_thread, args=(BASE_DIR,), daemon=True)
         splash_thread.start()
@@ -173,7 +181,7 @@ def main():
             try:
                 if ui_manager.window:
                     ui_manager.window.show()
-                    threading.Timer(0.2, lambda: ui_manager.window.evaluate_js("window.runSpeakerWiringIntro && window.runSpeakerWiringIntro(true);")).start()
+                    threading.Timer(0.2, lambda: ui_manager.window.evaluate_js("window.runSpeakerWiringIntro && window.runSpeakerWiringIntro();")).start()
             except Exception:
                 pass
             ui_manager.destroy_splash()

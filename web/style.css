@@ -72,16 +72,17 @@ html, body {
     transform: scale(1);
 }
 
-.stage-watermark-stroke.mode-stereo {
-    --wm-opacity: 0.32;
-    -webkit-text-stroke: 2.2px rgba(6, 182, 212, 0.40);
-    filter: drop-shadow(0 0 35px rgba(6, 182, 212, 0.25));
-}
-
-.stage-watermark-stroke.mode-surround {
-    --wm-opacity: 0.35;
-    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.42);
-    filter: drop-shadow(0 0 40px rgba(245, 158, 11, 0.28));
+.stage-watermark-stroke.mode-stereo,
+.stage-watermark-stroke.mode-surround,
+.stage-watermark-stroke.mode-8d,
+.stage-watermark-stroke.mode-16d,
+.stage-watermark-stroke.mode-song,
+.stage-watermark-stroke.mode-watts,
+.stage-watermark-stroke.mode-brand,
+.stage-watermark-stroke.mode-model {
+    --wm-opacity: 0.40;
+    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.50);
+    filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.38)) drop-shadow(0 0 55px rgba(234, 88, 12, 0.25));
 }
 
 .stage-watermark-stroke.mode-standby {
@@ -90,34 +91,11 @@ html, body {
     filter: none;
 }
 
-.stage-watermark-stroke.mode-8d {
-    --wm-opacity: 0.38;
-    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.45);
-    filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.32));
-}
-
-.stage-watermark-stroke.mode-16d {
-    --wm-opacity: 0.40;
-    -webkit-text-stroke: 2.2px rgba(168, 85, 247, 0.50);
-    filter: drop-shadow(0 0 35px rgba(168, 85, 247, 0.35)) drop-shadow(0 0 50px rgba(6, 182, 212, 0.25));
-}
-
-.stage-watermark-stroke.mode-song {
-    --wm-opacity: 0.38;
-    -webkit-text-stroke: 2.2px rgba(52, 211, 153, 0.45);
-    filter: drop-shadow(0 0 35px rgba(52, 211, 153, 0.35)) drop-shadow(0 0 50px rgba(6, 182, 212, 0.25));
-}
-
-.stage-watermark-stroke.mode-watts {
-    --wm-opacity: 0.36;
-    -webkit-text-stroke: 2.2px rgba(139, 92, 246, 0.45);
-    filter: drop-shadow(0 0 35px rgba(139, 92, 246, 0.35)) drop-shadow(0 0 50px rgba(99, 102, 241, 0.25));
-}
-
-.stage-watermark-stroke.mode-brand {
-    --wm-opacity: 0.40;
-    -webkit-text-stroke: 2.2px rgba(245, 158, 11, 0.50);
-    filter: drop-shadow(0 0 35px rgba(245, 158, 11, 0.38)) drop-shadow(0 0 55px rgba(234, 88, 12, 0.25));
+.stage-watermark-stroke.mode-welcome {
+    --wm-opacity: 0.48;
+    -webkit-text-stroke: 2.4px rgba(245, 158, 11, 0.58);
+    filter: drop-shadow(0 0 45px rgba(245, 158, 11, 0.45)) drop-shadow(0 0 65px rgba(251, 191, 36, 0.30));
+    letter-spacing: 0.18em;
 }
 
 /* Glass theme support */
@@ -727,7 +705,7 @@ body.widget-mode #receiver-console-deck {
 .speaker-cable-wire {
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
-    transition: stroke-dashoffset 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .speaker-cable-wire.wire-drawn {
@@ -743,8 +721,8 @@ body.widget-mode #receiver-console-deck {
 .speaker-unit-intro-poweron {
     opacity: 1 !important;
     transform: translateY(0) scale(1) !important;
-    transition: opacity 0.55s cubic-bezier(0.18, 0.9, 0.28, 1),
-                transform 0.55s cubic-bezier(0.18, 0.9, 0.28, 1) !important;
+    transition: opacity 0.6s cubic-bezier(0.18, 0.9, 0.28, 1),
+                transform 0.6s cubic-bezier(0.18, 0.9, 0.28, 1) !important;
 }
 
 @keyframes speakerPowerFlash {
@@ -767,4 +745,82 @@ body.widget-mode #receiver-console-deck {
 .speaker-power-flash {
     opacity: 0.9 !important;
     animation: speakerPowerFlash 0.65s cubic-bezier(0.18, 0.9, 0.28, 1) forwards !important;
+}
+/* Keep startup trims owned by the sequence until all channels finish. */
+.startup-wiring input[type="range"],
+.startup-wiring [id^="card-"],
+.startup-wiring #deviceSelector { pointer-events: none; }
+
+.startup-pending [id^="speaker-wrapper-"] { opacity: 0 !important; }
+
+/* Channel names centered below the slider, inside each card. */
+.fader-channel-name {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    color: #d4d4d8;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+}
+
+/* Extend the wire area to lower the fader row without overlapping the panels below. */
+#speakers-grid .speaker-wires-zone {
+    height: 112px;
+}
+
+/* Bass vibration follows each rendered frame; the reveal keeps its own transition. */
+#speaker-wrapper-subwoofer:not(.speaker-unit-intro-poweron) {
+    transition-property: opacity, filter;
+    transform-origin: center bottom;
+}
+
+@keyframes startupChannelReady {
+    0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,.6); }
+    35% { box-shadow: 0 0 18px rgba(245,158,11,.45); border-color: #f59e0b; }
+}
+.startup-channel-ready { animation: startupChannelReady .65s ease-out; }
+@keyframes startupBassFinish {
+    0%, 100% { opacity: 0; transform: scale(.85); }
+    40% { opacity: .8; transform: scale(1.2); }
+}
+.startup-bass-finish { animation: startupBassFinish .8s ease-out !important; }
+
+/* Quiet channels rest while a stereo stream uses the front pair. */
+.speaker-sleep-indicator {
+    display: none;
+    position: absolute;
+    left: calc(50% + 28px);
+    z-index: 15;
+    width: 36px;
+    height: 42px;
+    pointer-events: none;
+    color: #a5b4cf;
+    font: 700 12px ui-monospace, monospace;
+    text-shadow: 0 0 6px rgba(165,180,207,.25);
+}
+.speaker-sleep-indicator.is-sleeping { display: block; }
+.speaker-sleep-indicator span {
+    position: absolute;
+    bottom: 0;
+    opacity: 0;
+    animation: speakerSleepRise 3.6s ease-out infinite;
+}
+.speaker-sleep-indicator span:nth-child(2) { animation-delay: 1.2s; }
+.speaker-sleep-indicator span:nth-child(3) { animation-delay: 2.4s; }
+@keyframes speakerSleepRise {
+    0% { opacity: 0; transform: translate(0,0) scale(.65); }
+    25% { opacity: .75; }
+    80% { opacity: .4; }
+    100% { opacity: 0; transform: translate(14px,-34px) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .speaker-sleep-indicator span { animation: none; opacity: .65; }
+    .speaker-sleep-indicator span:nth-child(2) { left: 8px; bottom: 6px; }
+    .speaker-sleep-indicator span:nth-child(3) { left: 16px; bottom: 12px; }
 }

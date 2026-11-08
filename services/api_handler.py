@@ -576,6 +576,9 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                     "notifications_enabled",
                     "crossover_hz",
                     "minimize_to_tray_on_close",
+                    "receiver_brand",
+                    "receiver_model",
+                    "receiver_watts",
                     "calibration_enabled",
                     "calibration_focus_x",
                     "calibration_focus_y",
@@ -825,6 +828,10 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 else:
                     response = {"status": "error", "message": "Failed to update Windows startup registration"}
                     status_code = 500
+
+            elif path_only == "/api/startup/audio":
+                response = self.backend.startup_audio.start()
+                status_code = 200
 
             elif path_only == "/api/channel_volumes_multi":
                 vols = data.get("volumes")

@@ -1,6 +1,7 @@
 // Main Coordinator / Bootstrap Module
 import { apiGet, apiPost, showToast } from './api.js';
 import { initMcpSettings } from './mcp_settings.js';
+import { BassEnvelope } from './bass_animation.js';
 import { state, ids, channelIndexMap, setUserDragging, lockPollFor } from './state.js';
 import { initOscilloscope, visualizerState } from './visualizer.js';
 import { initRoomCalibrations, applyCalibrationUI } from './calibration.js';
@@ -523,7 +524,7 @@ async function onDeviceSelected() {
 
 export function applyVolumeStatus(data) {
   if (!data) return;
-  if (state.isUserDragging || state.sweepActive) return;
+  if (state.startupAnimating || state.isUserDragging || state.sweepActive) return;
   if (Date.now() < state.pollLockUntil) return;
 
   if (typeof data.master === "number") {
@@ -573,7 +574,7 @@ export function applyVolumeStatus(data) {
 
 async function pollVolumeChanges() {
   if (isWsConnected()) return;
-  if (state.isUserDragging || state.sweepActive) return;
+  if (state.startupAnimating || state.isUserDragging || state.sweepActive) return;
   if (Date.now() < state.pollLockUntil) return;
   updateAppStatus();
 }
@@ -621,7 +622,7 @@ async function updateAppStatus() {
     }
   }
 
-  if (!state.isUserDragging && Date.now() >= state.pollLockUntil) {
+  if (!state.startupAnimating && !state.isUserDragging && Date.now() >= state.pollLockUntil) {
     state.volumes["master"] = data.master_volume;
     const masterSlider = document.getElementById("slider-master");
     if (masterSlider) masterSlider.value = data.master_volume;
@@ -640,7 +641,7 @@ async function updateAppStatus() {
       }
     }
 
-    if (slider && !state.isUserDragging && Date.now() >= state.pollLockUntil) {
+    if (slider && !state.startupAnimating && !state.isUserDragging && Date.now() >= state.pollLockUntil) {
       const idx = channelIndexMap[id];
       if (data.channel_volumes && data.channel_volumes[idx] !== undefined) {
         const val = data.channel_volumes[idx];
@@ -924,52 +925,7 @@ let pulseAngle = 0;
 let peakHistory = [];
 const historyLen = 12;
 let currentBassGlow = 0.0;
-// ------------------------------------------------------------------
-// 90Hz Biquad Low-Pass Filter & Sub-Bass Transient Flux Engine
-// ------------------------------------------------------------------
-class LowPassBassDetector {
-  constructor(cutoffHz = 90, sampleRate = 60) {
-    const omega = 2 * Math.PI * cutoffHz / sampleRate;
-    const alpha = Math.sin(omega) / (2 * 0.707);
-    const cosw = Math.cos(omega);
-    const a0 = 1 + alpha;
-
-    this.b0 = ((1 - cosw) / 2) / a0;
-    this.b1 = (1 - cosw) / a0;
-    this.b2 = ((1 - cosw) / 2) / a0;
-    this.a1 = (-2 * cosw) / a0;
-    this.a2 = (1 - alpha) / a0;
-
-    this.x1 = 0; this.x2 = 0;
-    this.y1 = 0; this.y2 = 0;
-
-    this.history = [];
-    this.historyLen = 18;
-  }
-
-  process(sample) {
-    const y = this.b0 * sample + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
-    this.x2 = this.x1;
-    this.x1 = sample;
-    this.y2 = this.y1;
-    this.y1 = y;
-
-    const filteredBass = Math.max(0, y);
-
-    this.history.push(filteredBass);
-    if (this.history.length > this.historyLen) {
-      this.history.shift();
-    }
-    const avgFloor = this.history.reduce((a, b) => a + b, 0) / this.history.length;
-
-    // Transient Onset Flux (Kick Drum / 808 bass spike isolation)
-    const flux = Math.max(0, filteredBass - avgFloor);
-    const intensity = Math.min(1.0, (filteredBass * 0.65) + (flux * 3.2));
-    return intensity;
-  }
-}
-
-const bassDetector = new LowPassBassDetector(90, 60);
+const bassEnvelope = new BassEnvelope();
 
 // Smart Stream Topology Auto-Detection (Stereo 2.1 vs 5.1 Surround vs 5.1 Standby)
 let currentStreamMode = "standby"; // "standby" | "stereo" | "surround"
@@ -1059,8 +1015,8 @@ export function setStageWatermark(modeText, modeClass, force = false, isScroll =
       watermark.appendChild(span);
     });
 
-    // Schedule next marquee rotation after 4.6s animation + 8.4s rest (~13s)
-    scheduleNextStageScreen(13000);
+    // Schedule next marquee rotation after 4.6s animation + 0.6s pause (~5.2s)
+    scheduleNextStageScreen(5200);
   }
 }
 
@@ -1077,79 +1033,99 @@ export function scheduleNextStageScreen(delayMs) {
 
 window.scheduleNextStageScreen = scheduleNextStageScreen;
 
-export function getStageScreenItems() {
-  const items = [];
+let lastRandomItemText = "";
 
-  // 1. Current Stream Mode
-  let modeText = "5.1 STANDBY";
-  let modeClass = "mode-standby";
-  if (state.eightd && state.eightd.active) {
-    if (state.eightd.mode === "16d") {
-      modeText = "16D DUAL VORTEX";
-      modeClass = "mode-16d";
-    } else {
-      modeText = "8D SPATIAL";
-      modeClass = "mode-8d";
-    }
-  } else if (state.channelCount <= 2) {
-    modeText = "STEREO 2.0";
-    modeClass = "mode-stereo";
-  } else if (currentStreamMode === "stereo") {
-    modeText = "2.1 STEREO";
-    modeClass = "mode-stereo";
-  } else if (currentStreamMode === "surround") {
-    modeText = "5.1 SURROUND";
-    modeClass = "mode-surround";
-  } else {
-    modeText = "5.1 STANDBY";
-    modeClass = "mode-standby";
-  }
-  items.push({ text: modeText, class: modeClass });
-
-  // Check if ANY media / audio stream is currently actively playing
-  const isMediaPlaying = (
+export function isAnyMediaActive() {
+  return (
+    (windowsMediaActive && window.mediaPlayerIsPlaying) ||
     currentStreamMode === "surround" ||
     currentStreamMode === "stereo" ||
-    window.mediaPlayerIsPlaying ||
-    (state.windowsAudioPeak && state.windowsAudioPeak > 0.005)
+    (typeof state.windowsAudioPeak === "number" && state.windowsAudioPeak > 0.008)
   );
+}
 
-  // If ANY media is playing, dynamically rotate through Song, AV Receiver Brand & Model, and RMS Watts!
-  if (isMediaPlaying) {
-    // 2. Currently Playing Song Title (DVD Player scroll if long)
-    const songTitle = cleanSongTitle(currentMediaTitle);
-    if (windowsMediaActive && songTitle) {
-      items.push({ text: `♫ ${songTitle}`, class: "mode-song", isScroll: true });
+window.isAnyMediaActive = isAnyMediaActive;
+
+export function getStageScreenItems() {
+  const isPlaying = isAnyMediaActive();
+
+  // If NOT playing anything: Keep solid Standby status (do not rotate randomly)
+  if (!isPlaying) {
+    let modeText = "5.1 STANDBY";
+    let modeClass = "mode-standby";
+    if (state.eightd && state.eightd.active) {
+      modeText = state.eightd.mode === "16d" ? "16D DUAL VORTEX" : "8D SPATIAL";
+      modeClass = state.eightd.mode === "16d" ? "mode-16d" : "mode-8d";
+    } else if (state.channelCount <= 2) {
+      modeText = "STEREO 2.0";
+      modeClass = "mode-stereo";
     }
-
-    // 3. Saved AV Receiver Brand & Model (e.g. SONY STR-DH790)
-    const recBrand = (state.settings && state.settings.receiver_brand ? state.settings.receiver_brand.trim() : "") ||
-      localStorage.getItem("receiver_brand") || "SONY";
-    const recModel = (state.settings && state.settings.receiver_model ? state.settings.receiver_model.trim() : "") ||
-      localStorage.getItem("receiver_model") || "STR-DH790";
-    if (recBrand || recModel) {
-      const fullReceiverName = `${recBrand} ${recModel}`.trim().toUpperCase();
-      items.push({ text: fullReceiverName, class: "mode-brand" });
-    }
-
-    // 4. Saved AV Receiver RMS Power / Watts (W ගණන - e.g. 725W RMS POWER)
-    const rmsWatts = Number(state.settings && state.settings.receiver_watts ? state.settings.receiver_watts :
-      localStorage.getItem("receiver_watts")) || 725;
-    items.push({ text: `${rmsWatts}W RMS POWER`, class: "mode-watts" });
+    return [{ text: modeText, class: modeClass }];
   }
 
-  return items;
+  // When media IS playing: dynamically rotate through random items!
+  const pool = [];
+
+  // 1. Brand name separately (e.g. SAMSUNG)
+  const recBrand = (state.settings && state.settings.receiver_brand ? state.settings.receiver_brand.trim() : "") ||
+    localStorage.getItem("receiver_brand") || "SAMSUNG";
+  if (recBrand) {
+    pool.push({ text: recBrand.toUpperCase(), class: "mode-brand" });
+  }
+
+  // 2. Model name separately (e.g. HT-F453RK/XL)
+  const recModel = (state.settings && state.settings.receiver_model ? state.settings.receiver_model.trim() : "") ||
+    localStorage.getItem("receiver_model") || "HT-F453RK/XL";
+  if (recModel) {
+    pool.push({ text: recModel.toUpperCase(), class: "mode-model" });
+  }
+
+  // 3. RMS power formatted as "1000W RMS" (dana illakamata eha paththen W kiyala watila RMS watunanam athi, kamawa nathuwa)
+  const rmsWatts = Number(state.settings && state.settings.receiver_watts ? state.settings.receiver_watts :
+    localStorage.getItem("receiver_watts")) || 1000;
+  pool.push({ text: `${rmsWatts}W RMS`, class: "mode-watts" });
+
+  // 4. Dolby Digital or Active Mode (dolby digital on karalanam thiyenne "DOLBY DIGITAL" kiyalai)
+  if (state.ddlActive) {
+    pool.push({ text: "DOLBY DIGITAL", class: "mode-surround" });
+  } else if (currentStreamMode === "surround") {
+    pool.push({ text: "5.1 SURROUND", class: "mode-surround" });
+  } else if (currentStreamMode === "stereo") {
+    pool.push({ text: "2.1 STEREO", class: "mode-stereo" });
+  }
+
+  // 5. Playing Song Title (DVD Player scroll if long)
+  const songTitle = cleanSongTitle(currentMediaTitle);
+  if (windowsMediaActive && songTitle) {
+    pool.push({ text: `♫ ${songTitle}`, class: "mode-song", isScroll: true });
+  }
+
+  return pool;
 }
 
 export function rotateStageScreen(step = 1) {
+  const isPlaying = isAnyMediaActive();
   const items = getStageScreenItems();
   if (!items || items.length === 0) return;
 
-  marqueeIndex = (marqueeIndex + step) % items.length;
-  if (marqueeIndex < 0) marqueeIndex = items.length - 1;
+  if (!isPlaying) {
+    // In idle / standby: show standby
+    const standbyItem = items[0];
+    setStageWatermark(standbyItem.text, standbyItem.class, false);
+    return;
+  }
 
-  const currentItem = items[marqueeIndex];
-  setStageWatermark(currentItem.text, currentItem.class, true, !!currentItem.isScroll);
+  // When media is playing: Pick randomly from the pool without repeating the exact same item
+  let candidate = items[0];
+  if (items.length > 1) {
+    const candidates = items.filter(it => it.text !== lastRandomItemText);
+    const chosenList = candidates.length > 0 ? candidates : items;
+    const randomIdx = Math.floor(Math.random() * chosenList.length);
+    candidate = chosenList[randomIdx];
+  }
+
+  lastRandomItemText = candidate.text;
+  setStageWatermark(candidate.text, candidate.class, true, !!candidate.isScroll);
 }
 
 window.rotateStageScreen = rotateStageScreen;
@@ -1160,7 +1136,7 @@ export function restartStageMarqueeTimer() {
   }
   stageMarqueeTimer = setTimeout(() => {
     rotateStageScreen(1);
-  }, 13000);
+  }, 5200);
 }
 
 window.restartStageMarqueeTimer = restartStageMarqueeTimer;
@@ -1270,16 +1246,38 @@ export function updateStreamTopologyUI(mode) {
 }
 window.updateStreamTopologyUI = updateStreamTopologyUI;
 
-function animateSpeakerPulses() {
+// Sleep indicators sit beside the cabinet so dimming never hides the letters.
+function updateSpeakerSleepUI() {
+  const sleeping = state.channelCount > 2 && currentStreamMode === "stereo"
+    && !state.solo.active && !state.startupAnimating && !state.isSystemMuted;
+  for (const id of ["center", "surroundL", "surroundR"]) {
+    const card = document.getElementById(`card-${id}`);
+    const wrapper = document.getElementById(`speaker-wrapper-${id}`);
+    if (!card || !wrapper) continue;
+    let indicator = document.getElementById(`sleep-${id}`);
+    if (!indicator) {
+      indicator = document.createElement("span");
+      indicator.id = `sleep-${id}`;
+      indicator.className = "speaker-sleep-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      indicator.innerHTML = "<span>z</span><span>z</span><span>Z</span>";
+      card.appendChild(indicator);
+    }
+    const visible = sleeping && !card.classList.contains("hidden");
+    indicator.classList.toggle("is-sleeping", visible);
+    if (visible) indicator.style.top = `${wrapper.offsetTop + 8}px`;
+  }
+}
+
+function animateSpeakerPulses(now = performance.now()) {
+  updateSpeakerSleepUI();
+  const measuredBass = bassEnvelope.update(state.bass, now, state.isSystemMuted);
+  currentBassGlow = measuredBass.level;
   if (!state.isSystemMuted) {
     pulseAngle += 0.10;
 
-    const localPeak = (window.mediaPlayerIsPlaying) ? (0.12 + Math.sin(Date.now() / 100) * 0.05) : 0.0;
-    const peak = Math.max(state.windowsAudioPeak, localPeak);
-    const pulse = peak > 0.015 ? peak : Math.sin(pulseAngle) * 0.15;
+    const peak = state.windowsAudioPeak;
 
-    // Isolate pure sub-bass (<90Hz) using the Low-Pass Filter
-    const rawSub = state.channelPeaks["subwoofer"] || 0.0;
     const isMultiChannel = (state.channelCount || 6) > 2;
 
     // --- Smart Auto-Detection: Track Front vs Surround Activity ---
@@ -1321,19 +1319,6 @@ function animateSpeakerPulses() {
       }
     }
 
-    let trueBassEnergy = 0.0;
-    if (isMultiChannel && rawSub > 0.005) {
-      trueBassEnergy = rawSub;
-    } else {
-      trueBassEnergy = bassDetector.process(peak);
-    }
-
-    if (trueBassEnergy > currentBassGlow) {
-      currentBassGlow = trueBassEnergy;
-    } else {
-      currentBassGlow = currentBassGlow * 0.84;
-    }
-
     const neonRing = document.getElementById("subwoofer-neon-ring");
     const airRipple1 = document.getElementById("air-ripple-1");
     const airRipple2 = document.getElementById("air-ripple-2");
@@ -1344,13 +1329,13 @@ function animateSpeakerPulses() {
     }
 
     if (airRipple1) {
-      airRipple1.setAttribute("opacity", (currentBassGlow * 0.92).toFixed(2));
-      airRipple1.setAttribute("transform", `translate(0, ${currentBassGlow * 10})`);
+      airRipple1.setAttribute("opacity", (measuredBass.kick * 0.92).toFixed(2));
+      airRipple1.setAttribute("transform", `translate(0, ${measuredBass.kick * 10})`);
     }
 
     if (airRipple2) {
-      airRipple2.setAttribute("opacity", (currentBassGlow * 0.75).toFixed(2));
-      airRipple2.setAttribute("transform", `translate(0, ${currentBassGlow * 18})`);
+      airRipple2.setAttribute("opacity", (measuredBass.kick * 0.75).toFixed(2));
+      airRipple2.setAttribute("transform", `translate(0, ${measuredBass.kick * 18})`);
     }
 
     ids.forEach(id => {
@@ -1365,6 +1350,7 @@ function animateSpeakerPulses() {
       if (!isDimmed) {
         chPeak = isMultiChannel ? rawChPeak : Math.max(rawChPeak, (peak > 0.03 ? peak * 0.35 : 0.0));
       }
+      if (id === 'subwoofer') chPeak = currentBassGlow;
 
       const speaker = document.getElementById('speaker-wrapper-' + id);
       if (speaker) {
@@ -1374,14 +1360,23 @@ function animateSpeakerPulses() {
           let multiplier = 0.05;
           let pulseValue = chPeak;
           if (id === "subwoofer") {
-            multiplier = 0.12;
-            pulseValue = Math.max(chPeak, currentBassGlow);
+            multiplier = 0.012;
+            pulseValue = currentBassGlow;
           } else if (id === "surroundL" || id === "surroundR") {
             multiplier = 0.04;
           }
 
           const scale = 1 + (pulseValue * vol * multiplier);
-          speaker.style.transform = "scale(" + scale + ")";
+          if (id === "subwoofer") {
+            // Oscillation is decorative motion driven only by measured bass energy.
+            const strength = currentBassGlow > 0.008 ? currentBassGlow * vol : 0;
+            const x = Math.sin(now * 0.075) * strength * 1.4;
+            const y = Math.sin(now * 0.093) * strength * 0.65;
+            const tilt = Math.sin(now * 0.061) * strength * 0.35;
+            speaker.style.transform = `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) rotate(${tilt.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+          } else {
+            speaker.style.transform = "scale(" + scale + ")";
+          }
         }
       }
 
@@ -1390,8 +1385,8 @@ function animateSpeakerPulses() {
         if (isDimmed) {
           cone.style.transform = "scale(1)";
         } else {
-          const driverVib = (id === "subwoofer") ? Math.max(chPeak, currentBassGlow) : chPeak;
-          const vibration = 1.0 + (vol * 0.16 * driverVib);
+          const driverVib = (id === "subwoofer") ? currentBassGlow : chPeak;
+          const vibration = 1.0 + (vol * (id === 'subwoofer' ? 0.10 : 0.16) * driverVib);
           cone.style.transform = `scale(${vibration.toFixed(3)})`;
         }
       }
@@ -1399,7 +1394,7 @@ function animateSpeakerPulses() {
       const glowLight = document.getElementById('glow-light-' + id);
       if (glowLight) {
         if (isDimmed || vol === 0 || chPeak < 0.008) {
-          glowLight.style.opacity = isDimmed ? '0' : '0.05';
+          glowLight.style.opacity = (isDimmed || id === 'subwoofer') ? '0' : '0.05';
           glowLight.style.transform = 'scale(0.85)';
         } else {
           const glowOpacity = Math.min(1.0, (vol * 0.3) + (chPeak * 0.7 * vol));
@@ -1597,16 +1592,16 @@ async function initAppSettings() {
 
   const updateReceiverPreviewUI = (brand, model, watts) => {
     if (recPreviewBadge) {
-      const b = (brand || "SONY").trim().toUpperCase();
-      const m = (model || "STR-DH790").trim().toUpperCase();
-      const w = Number(watts) || 725;
+      const b = (brand || "SAMSUNG").trim().toUpperCase();
+      const m = (model || "HT-F453RK/XL").trim().toUpperCase();
+      const w = Number(watts) || 1000;
       recPreviewBadge.innerText = `${b} ${m} • ${w}W RMS`;
     }
   };
 
-  const initialBrand = (state.settings && state.settings.receiver_brand) || localStorage.getItem("receiver_brand") || "SONY";
-  const initialModel = (state.settings && state.settings.receiver_model) || localStorage.getItem("receiver_model") || "STR-DH790";
-  const initialWatts = (state.settings && state.settings.receiver_watts) || Number(localStorage.getItem("receiver_watts")) || 725;
+  const initialBrand = (state.settings && state.settings.receiver_brand) || localStorage.getItem("receiver_brand") || "SAMSUNG";
+  const initialModel = (state.settings && state.settings.receiver_model) || localStorage.getItem("receiver_model") || "HT-F453RK/XL";
+  const initialWatts = (state.settings && state.settings.receiver_watts) || Number(localStorage.getItem("receiver_watts")) || 1000;
 
   if (recBrandInput) recBrandInput.value = initialBrand;
   if (recModelInput) recModelInput.value = initialModel;
@@ -1615,9 +1610,9 @@ async function initAppSettings() {
 
   if (btnSaveReceiver) {
     btnSaveReceiver.addEventListener("click", async () => {
-      const brand = (recBrandInput ? recBrandInput.value : "").trim().toUpperCase() || "SONY";
-      const model = (recModelInput ? recModelInput.value : "").trim().toUpperCase() || "STR-DH790";
-      const watts = Number(recWattsInput ? recWattsInput.value : 725) || 725;
+      const brand = (recBrandInput ? recBrandInput.value : "").trim().toUpperCase() || "SAMSUNG";
+      const model = (recModelInput ? recModelInput.value : "").trim().toUpperCase() || "HT-F453RK/XL";
+      const watts = Number(recWattsInput ? recWattsInput.value : 1000) || 1000;
 
       // Persist in localStorage and state for instant reactivity
       localStorage.setItem("receiver_brand", brand);
@@ -1647,7 +1642,9 @@ async function initAppSettings() {
         "brand-amber"
       );
 
-      // Refresh marquee rotation immediately
+      // Immediately display brand on live stage screen so user sees it right away!
+      const fullReceiverName = `${brand} ${model}`.trim().toUpperCase();
+      setStageWatermark(fullReceiverName, "mode-brand", true);
       restartStageMarqueeTimer();
     });
   }
@@ -1780,12 +1777,12 @@ export function applyDeviceTopology(isStereo, deviceName) {
     }
 
     if (lblStage) lblStage.innerText = "Acoustic Stage Monitor";
-    if (lblTowerL) lblTowerL.innerText = "Tower L";
-    if (lblTowerR) lblTowerR.innerText = "Tower R";
+    if (lblTowerL) lblTowerL.innerText = "Tower Left";
+    if (lblTowerR) lblTowerR.innerText = "Tower Right";
     if (sysMode) sysMode.innerText = "Dolby Digital for a Hometheater";
 
     // Restore smart stream topology UI (Stereo 2.1 vs 5.1)
-    updateStreamTopologyUI(isStereoStreamDetected);
+    updateStreamTopologyUI(currentStreamMode);
 
     // Re-enable Dolby button on 5.1 Surround devices
     const ddlBtn = document.getElementById("ddl-btn");
@@ -1868,102 +1865,87 @@ function initWindowsAudioSync() {
 }
 
 // --- Cinematic Speaker Wiring Startup Sequence ---
-let introTimeouts = [];
 let hasIntroRunOnce = false;
 
-export function runSpeakerWiringIntro(force = false) {
-  if (hasIntroRunOnce && !force) return;
+export async function runSpeakerWiringIntro() {
+  if (hasIntroRunOnce) return;
   hasIntroRunOnce = true;
-
-  // Clear any pending intro timers
-  introTimeouts.forEach(t => clearTimeout(t));
-  introTimeouts = [];
-
-  const channelSequence = ["surroundL", "towerL", "subwoofer", "center", "towerR", "surroundR"];
-
-  // 1. Initial State: Hide all speaker units and reset dual wires
-  channelSequence.forEach(id => {
-    const speakerWrap = document.getElementById("speaker-wrapper-" + id);
-    if (speakerWrap) {
-      speakerWrap.classList.add("speaker-unit-intro-hidden");
-      speakerWrap.classList.remove("speaker-unit-intro-poweron");
+  state.startupAnimating = true;
+  document.body.classList.add("startup-wiring");
+  let sequence = [];
+  ids.forEach(id => {
+    state.volumes[id] = 0;
+    const slider = document.getElementById(`slider-${id}`);
+    if (slider) slider.value = 0;
+    updateFaderUI(id, 0);
+    document.getElementById(`speaker-wrapper-${id}`)?.classList.add("speaker-unit-intro-hidden");
+    for (const polarity of ["pos", "neg"]) {
+      document.getElementById(`wire-${polarity}-${id}`)?.classList.remove("wire-drawn");
     }
-    const wirePos = document.getElementById("wire-pos-" + id);
-    const wireNeg = document.getElementById("wire-neg-" + id);
-    if (wirePos) {
-      wirePos.classList.remove("wire-drawn");
-      void wirePos.getBoundingClientRect(); // force layout reflow
-    }
-    if (wireNeg) {
-      wireNeg.classList.remove("wire-drawn");
-      void wireNeg.getBoundingClientRect(); // force layout reflow
-    }
-
-    const wireZone = document.getElementById("wires-" + id);
-    if (wireZone) wireZone.classList.remove("wires-settled");
+    document.getElementById(`wires-${id}`)?.classList.remove("wires-settled");
   });
-
-  // Stagger each channel connection sequentially
-  const stepDelay = 360; // ms per channel
-  const drawDuration = 340; // ms for dual wires to animate upwards
-
-  channelSequence.forEach((id, index) => {
-    const startDelay = 120 + (index * stepDelay);
-
-    // Step A: Trace dual speaker wires upward from slider to speaker terminals
-    introTimeouts.push(setTimeout(() => {
-      const wirePos = document.getElementById("wire-pos-" + id);
-      const wireNeg = document.getElementById("wire-neg-" + id);
-      if (wirePos) wirePos.classList.add("wire-drawn");
-      if (wireNeg) wireNeg.classList.add("wire-drawn");
-    }, startDelay));
-
-    // Step B: Wires connect to terminals -> Speaker cabinet powers ON with glow flash
-    introTimeouts.push(setTimeout(() => {
-      const speakerWrap = document.getElementById("speaker-wrapper-" + id);
-      if (speakerWrap) {
-        speakerWrap.classList.remove("speaker-unit-intro-hidden");
-        speakerWrap.classList.add("speaker-unit-intro-poweron");
-        // Clear intro class after animation completes so pulse transforms work seamlessly
-        setTimeout(() => {
-          speakerWrap.classList.remove("speaker-unit-intro-poweron");
-        }, 550);
-      }
-
-      // Flash the channel glow light momentarily
-      const glowLight = document.getElementById("glow-light-" + id);
-      if (glowLight) {
-        glowLight.classList.add("speaker-power-flash");
-        setTimeout(() => {
-          glowLight.classList.remove("speaker-power-flash");
-        }, 650);
-      }
-
-      // If subwoofer, also pulse neon ring
-      if (id === "subwoofer") {
-        const neonRing = document.getElementById("subwoofer-neon-ring");
-        if (neonRing) {
-          neonRing.setAttribute("stroke-width", "2.5");
-          neonRing.setAttribute("opacity", "0.9");
-          setTimeout(() => {
-            neonRing.setAttribute("stroke-width", "0");
-            neonRing.setAttribute("opacity", "0");
-          }, 500);
+  const finish = async (completed = false) => {
+    state.startupAnimating = false;
+    document.body.classList.remove("startup-wiring");
+    ids.forEach(id => {
+      const wrapper = document.getElementById(`speaker-wrapper-${id}`);
+      wrapper?.classList.remove("speaker-unit-intro-hidden", "speaker-unit-intro-poweron");
+      document.getElementById(`wires-${id}`)?.classList.add("wires-settled");
+    });
+    await updateAppStatus();
+    if (completed && sequence.includes("subwoofer")) {
+      document.getElementById("glow-light-subwoofer")?.classList.add("startup-bass-finish");
+      setTimeout(() => document.getElementById("glow-light-subwoofer")?.classList.remove("startup-bass-finish"), 800);
+    }
+    if (completed) setStageWatermark("SYSTEM READY", "mode-welcome", true);
+    setTimeout(() => {
+      if (!isAnyMediaActive()) setStageWatermark("5.1 STANDBY", "mode-standby", true);
+      else rotateStageScreen(1);
+    }, 4800);
+  };
+  document.body.classList.remove("startup-pending");
+  const timing = await apiPost("/api/startup/audio");
+  if (!timing || timing.status !== "success" || !timing.active) {
+    await finish();
+    return;
+  }
+  // The backend supplies the actual endpoint order, including stereo filtering.
+  sequence = timing.sequence;
+  const completedChannels = new Set();
+  const origin = performance.now() - timing.elapsed_ms;
+  const frame = now => {
+    const elapsed = now - origin;
+    sequence.forEach((id, index) => {
+      const local = elapsed - timing.lead_ms - index * timing.step_ms;
+      if (local >= 0) {
+        for (const polarity of ["pos", "neg"]) {
+          document.getElementById(`wire-${polarity}-${id}`)?.classList.add("wire-drawn");
         }
       }
-    }, startDelay + drawDuration));
-  });
-
-  // Step C: When all 6 channels are connected, settle wires to 3% ambient transparency
-  const totalIntroTime = 120 + (channelSequence.length * stepDelay) + drawDuration + 250;
-  introTimeouts.push(setTimeout(() => {
-    channelSequence.forEach(id => {
-      const wireZone = document.getElementById("wires-" + id);
-      if (wireZone) {
-        wireZone.classList.add("wires-settled");
+      if (local >= timing.draw_ms) {
+        const wrapper = document.getElementById(`speaker-wrapper-${id}`);
+        wrapper?.classList.remove("speaker-unit-intro-hidden");
+        wrapper?.classList.add("speaker-unit-intro-poweron");
+      }
+      const progress = Math.max(0, Math.min(1,
+        (local - timing.draw_ms - timing.reveal_ms) / timing.fade_ms));
+      const value = Math.round(100 * progress * progress * (3 - 2 * progress));
+      state.volumes[id] = value;
+      const slider = document.getElementById(`slider-${id}`);
+      if (slider) slider.value = value;
+      updateFaderUI(id, value);
+      if (progress >= 1 && !completedChannels.has(id)) {
+        completedChannels.add(id);
+        const card = document.getElementById(`slider-${id}`)?.closest(".fader-card");
+        card?.classList.add("startup-channel-ready");
+        setTimeout(() => card?.classList.remove("startup-channel-ready"), 650);
       }
     });
-  }, totalIntroTime));
+    if (elapsed < timing.lead_ms + sequence.length * timing.step_ms + 100) {
+      requestAnimationFrame(frame);
+    } else finish(true);
+  };
+  requestAnimationFrame(frame);
 }
 
 // Expose globally for pywebview window reveal and manual testing
@@ -1992,13 +1974,22 @@ document.addEventListener("DOMContentLoaded", () => {
     window.history.replaceState({ path: cleanUrl }, "", cleanUrl);
   }
 
+  if (urlParams.get("desktop") === "1") {
+    document.body.classList.add("startup-pending");
+    ids.forEach(id => {
+      state.volumes[id] = 0;
+      const slider = document.getElementById(`slider-${id}`);
+      if (slider) slider.value = 0;
+      updateFaderUI(id, 0);
+    });
+  }
   document.body.style.opacity = "1";
   setStageWatermark("5.1 STANDBY", "mode-standby", true);
   restartStageMarqueeTimer();
 
   // If in browser outside pywebview, trigger intro after brief reveal delay
   setTimeout(() => {
-    runSpeakerWiringIntro();
+    if (urlParams.get("desktop") !== "1" && !window.pywebview && !isWidget) runSpeakerWiringIntro();
   }, 600);
 
   initOscilloscope();

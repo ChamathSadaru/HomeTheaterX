@@ -11,6 +11,7 @@ except ImportError:
     from websockets import serve as ws_serve
 
 from services import media_service
+from services.bass_analyzer import BassCapture
 
 
 class WebSocketManager:
@@ -30,6 +31,7 @@ class WebSocketManager:
         self.server = None
         self.thread = None
         self.running = False
+        self.bass_capture = BassCapture()
         
         # State tracking caches to deduplicate broadcasts
         self._last_media_snapshot = None
@@ -254,13 +256,15 @@ class WebSocketManager:
                 with self.clients_lock:
                     has_clients = bool(self.clients)
                 
+                self.bass_capture.configure(self.backend.current_device_name, has_clients)
                 if has_clients:
                     peak_data = self.backend.get_audio_peaks_full()
                     # Only broadcast if there are active listeners
                     await self.broadcast({
                         "type": "audio_peak",
                         "peak": peak_data.get("master", 0.0),
-                        "channel_peaks": peak_data.get("channels", {})
+                        "channel_peaks": peak_data.get("channels", {}),
+                        "bass": self.bass_capture.snapshot()
                     })
                 await asyncio.sleep(0.02)  # ~50 fps buttery live rate
             except asyncio.CancelledError:
@@ -355,6 +359,7 @@ class WebSocketManager:
 
     def stop(self):
         """Stops the WebSocket server."""
+        self.bass_capture.stop()
         self.running = False
         if self.server:
             self.server.close()

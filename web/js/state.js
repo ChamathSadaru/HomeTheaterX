@@ -12,7 +12,9 @@ export const channelIndexMap = {
 };
 
 export const state = {
+  startupAnimating: false,
   windowsAudioPeak: 0.0,
+  bass: { energy: 0, onset: 0, available: false, source: 'unavailable', updatedAt: 0 },
   channelPeaks: {
     "surroundL": 0.0,
     "towerL": 0.0,
@@ -71,9 +73,9 @@ export const state = {
     notifications_enabled: true,
     minimize_to_tray_on_close: true,
     calibration_mode: "sweetspot",
-    receiver_brand: "SONY",
-    receiver_model: "STR-DH790",
-    receiver_watts: 725
+    receiver_brand: "SAMSUNG",
+    receiver_model: "HT-F453RK/XL",
+    receiver_watts: 1000
   },
   startupEnabled: false
 };

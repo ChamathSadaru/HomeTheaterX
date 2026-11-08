@@ -1,6 +1,7 @@
 import os
 import time
 import threading
+from services.startup_audio import StartupAudio
 from ctypes import cast, POINTER
 from comtypes import CLSCTX_ALL, CoInitialize, IUnknown, GUID, COMMETHOD, HRESULT
 import ctypes
@@ -42,6 +43,7 @@ class AudioBackend:
         # key: int (channel idx) or 'master' -> threading.Event that signals stop
         self._ramp_events = {}
         self._ramp_lock = threading.Lock()
+        self.startup_audio = StartupAudio(self, safe_coinit)
 
     def refresh_devices(self):
         """Fetches active audio OUTPUT devices from Pycaw (state == Active), falling back to sounddevice if empty."""
@@ -216,10 +218,13 @@ class AudioBackend:
             safe_coinit()
             while getattr(self, '_master_lock_running', True) and getattr(self, 'channel_count', 0) > 2:
                 try:
-                    if self.volume_interface:
-                        val = self.volume_interface.GetMasterVolumeLevelScalar()
-                        if val < 0.999:
-                            self.volume_interface.SetMasterVolumeLevelScalar(1.0, None)
+                    # Channel scalars can affect the endpoint master on some drivers.
+                    # Serialize with startup preparation so the lock cannot undo its fades.
+                    with self.startup_audio.lock:
+                        if self.volume_interface and not self.startup_audio.active:
+                            val = self.volume_interface.GetMasterVolumeLevelScalar()
+                            if val < 0.999:
+                                self.volume_interface.SetMasterVolumeLevelScalar(1.0, None)
                 except Exception:
                     pass
                 time.sleep(0.15)
@@ -349,7 +354,7 @@ class AudioBackend:
 
             volumes = []
             for i in range(actual_count):
-                if actual_count == 6 and i == 3:
+                if actual_count == 6 and i == 3 and not self.startup_audio.active:
                     # Lock subwoofer at 1.0 (100%) in hardware for 5.1 setups
                     try:
                         current = self.volume_interface.GetChannelVolumeLevelScalar(3)
