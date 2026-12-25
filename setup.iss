@@ -1,6 +1,6 @@
 ; HomeTheaterX Professional All-In-One Inno Setup Script
 #define MyAppName "HomeTheaterX"
-#define MyAppVersion "2.1"
+#define MyAppVersion "5.0"
 #define MyAppPublisher "ChamathZ"
 #define MyAppURL "https://github.com/ChamathSadaru/HomeTheaterX-V2"
 #define MyAppExeName "HomeTheaterX.exe"
@@ -16,12 +16,12 @@ AppUpdatesURL={#MyAppURL}
 AppCopyright=Copyright (C) 2026 ChamathZ. All rights reserved.
 VersionInfoCompany=ChamathZ
 VersionInfoDescription=HomeTheaterX 5.1 Surround Sound DSP Controller
-VersionInfoVersion=2.1.0.0
+VersionInfoVersion=5.0.0.0
 VersionInfoProductName=HomeTheaterX
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=dist
-OutputBaseFilename=HomeTheaterX_AllInOne_Setup_v2.1
+OutputBaseFilename=HomeTheaterX_AllInOne_Setup_v5
 SetupIconFile=Icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes

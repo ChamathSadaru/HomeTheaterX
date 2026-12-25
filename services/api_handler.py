@@ -10,8 +10,6 @@ from http.server import BaseHTTPRequestHandler
 import config_manager
 import startup_manager
 from services import apo_service, dolby_service, media_service, update_service, bluetooth_service
-from services.mcp_connection import connection_info, validate_public_url
-
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
     BASE_DIR = sys._MEIPASS
 else:
@@ -218,18 +216,6 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                     "devices": devices,
                     "active_device": self.backend.current_device_name
                 })
-                return
-
-            if path_only == "/api/mcp/pairing":
-                if self.client_address[0] not in ('127.0.0.1', '::1'):
-                    self._send_json({"status": "error", "message": "Pairing key is available on this laptop only"}, 403)
-                    return
-                from services.mcp_pairing import owner_key
-                self._send_json({"status": "success", "pairing_key": owner_key()})
-                return
-
-            if path_only == "/api/mcp/connection":
-                self._send_json({"status": "success", **connection_info(config_manager.get_all())})
                 return
 
             if path_only == "/api/settings":
@@ -557,19 +543,6 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 else:
                     response = {"status": "error", "message": "Missing channel parameter"}
                     status_code = 400
-
-            elif path_only == "/api/mcp/connection":
-                if not isinstance(data, dict):
-                    self._send_json({"status": "error", "message": "Expected a connection URL"}, 400)
-                    return
-                try:
-                    url = validate_public_url(data.get('public_url', ''))
-                except ValueError as exc:
-                    self._send_json({"status": "error", "message": str(exc)}, 400)
-                    return
-                config_manager.set('mcp_public_url', url)
-                response = {"status": "success", **connection_info(config_manager.get_all())}
-                status_code = 200
 
             elif path_only == "/api/settings/update":
                 allowed_keys = {

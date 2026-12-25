@@ -72,6 +72,14 @@ html, body {
     transform: scale(1);
 }
 
+/* Complex scripts (Sinhala, Tamil, Devanagari, Arabic): preserve native shaping & ligatures */
+.stage-watermark-stroke.is-complex-script {
+    font-family: 'Space Grotesk', 'Nirmala UI', 'Iskoola Pota', 'Noto Sans Sinhala', system-ui, sans-serif;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    white-space: pre !important;
+}
+
 .stage-watermark-stroke.mode-stereo,
 .stage-watermark-stroke.mode-surround,
 .stage-watermark-stroke.mode-8d,
@@ -435,6 +443,40 @@ body.glass-mode-active .stage-watermark-stroke.mode-standby {
 
 .ddl-active::after {
     animation: ddl-shimmer 3.5s infinite ease-in-out;
+}
+
+/* --- M-Audio Dual Home Theater Rig Button & Stage Styles --- */
+.maudio-active {
+    border-color: rgba(245, 158, 11, 0.85) !important;
+    color: #f59e0b !important;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(255, 122, 229, 0.14) 100%) !important;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.4), inset 0 0 8px rgba(255, 122, 229, 0.22) !important;
+    transform: scale(1.05);
+}
+
+body.glass-mode-active #maudio-mode-btn.maudio-active {
+    border-color: rgba(56, 189, 248, 0.85) !important;
+    color: #38bdf8 !important;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.12) 100%) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45) !important;
+}
+
+.maudio-stereo-disabled {
+    opacity: 0.42;
+}
+
+.dual-wires-zone {
+    opacity: 0.35;
+    transition: opacity 0.3s cubic-bezier(0.18, 0.9, 0.28, 1), filter 0.3s ease;
+}
+
+.group:hover .dual-wires-zone {
+    opacity: 0.92;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.55));
+}
+
+[id^="dual-wrapper-sub"] {
+    transform-origin: center bottom;
 }
 
 @keyframes ddl-shimmer {

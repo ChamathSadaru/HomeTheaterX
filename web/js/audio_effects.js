@@ -91,6 +91,26 @@ export function updateFaderUI(id, value) {
       muteIcon.className = "fa-solid fa-volume-high text-[8px] text-zinc-650";
     }
   }
+
+  // Mirror Left/Right faders onto the M-Audio Dual-Rig stereo fader cards
+  if (id === "towerL" || id === "towerR") {
+    const side = id === "towerL" ? "L" : "R";
+    const dualVal = document.getElementById(`dual-val-${side}`);
+    const dualTrack = document.getElementById(`dual-track-${side}`);
+    const dualThumb = document.getElementById(`dual-thumb-${side}`);
+    const dualSlider = document.getElementById(`dual-slider-${side}`);
+    const dualMuteIcon = document.getElementById(`dual-mute-icon-${side}`);
+
+    if (dualVal) dualVal.innerText = displayMuted ? "MUTE" : value + "%";
+    if (dualTrack) dualTrack.style.width = fillPercent + "%";
+    if (dualThumb) dualThumb.style.left = fillPercent + "%";
+    if (dualSlider && !state.isUserDragging) dualSlider.value = value;
+    if (dualMuteIcon) {
+      dualMuteIcon.className = (value === 0 || displayMuted)
+        ? "fa-solid fa-volume-xmark text-[8px] text-red-500"
+        : "fa-solid fa-volume-high text-[8px] text-zinc-650";
+    }
+  }
 }
 
 export function updateMasterUI(value) {

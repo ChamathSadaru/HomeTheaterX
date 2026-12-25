@@ -1,9 +1,4 @@
-.mcp-deps/
-.venv-mcp/
 __pycache__/
 *.pyc
 .env
 *.token
-.mcp-private/
-tools/cloudflared.exe
-tools/*.log

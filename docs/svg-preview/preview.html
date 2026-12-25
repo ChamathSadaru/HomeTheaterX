@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeTheaterX — Cute Glossy + Shine SVG Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #07080d;
+      color: #e4e4e7;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .header-card {
+      background: #0d0f17;
+      border: 1px solid #1f2333;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #0d0f17;
+      border: 1px solid #1f2333;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      justify-content: space-between;
+    }
+    .tab-group, .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .group-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ca3af;
+      margin-right: 4px;
+    }
+    button.pill-btn {
+      appearance: none;
+      border: 1px solid #262b3d;
+      background: #121521;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button.pill-btn:hover {
+      border-color: #475569;
+      color: #ffffff;
+    }
+    button.pill-btn.active {
+      background: #f59e0b;
+      border-color: #fbbf24;
+      color: #09090b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+    button.pill-btn.active-cyan {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      color: #05111a;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+    }
+    button.pill-btn.active-pulse {
+      background: #10b981;
+      border-color: #34d399;
+      color: #03150e;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .unit-card {
+      background: #0d0f17;
+      border: 1px solid #1f2333;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .unit-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .unit-card-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .unit-badge {
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .compare-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .compare-pair.wide-stack {
+      grid-template-columns: 1fr;
+    }
+    .stage-box {
+      position: relative;
+      background: #050508;
+      background-image: radial-gradient(#151722 1.2px, transparent 1.2px);
+      background-size: 10px 10px;
+      border: 1px solid #1c2030;
+      border-radius: 14px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      overflow: hidden;
+    }
+    .stage-box.wide-box {
+      min-height: 125px;
+    }
+    .stage-tag {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ca3af;
+      background: rgba(13, 15, 23, 0.85);
+      border: 1px solid #262b3d;
+      border-radius: 6px;
+      padding: 1px 8px;
+      z-index: 3;
+    }
+    .stage-tag.upgraded {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .theme-cyan .stage-tag.upgraded {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Full 5.1 Stage */
+    .full-stage-panel {
+      background: #050508;
+      background-image: radial-gradient(#151722 1.3px, transparent 1.3px);
+      background-size: 10px 10px;
+      border: 1px solid #1f2333;
+      border-radius: 20px;
+      padding: 28px 20px 24px;
+      position: relative;
+      overflow-x: auto;
+    }
+    .stage-spotlight {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 260px;
+      background: radial-gradient(circle at center top, rgba(245, 158, 11, 0.10), transparent 70%);
+      pointer-events: none;
+    }
+    .theme-cyan .stage-spotlight {
+      background: radial-gradient(circle at center top, rgba(56, 189, 248, 0.15), transparent 70%);
+    }
+    .stage-51-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(115px, 1fr));
+      gap: 14px;
+      align-items: end;
+      min-width: 760px;
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .mini-fader {
+      width: 100%;
+      max-width: 132px;
+      background: #09090d;
+      border: 1px solid #1b1e2b;
+      border-radius: 12px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d4d4d8;
+    }
+    .mini-fader .pct {
+      color: #f59e0b;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      display: block;
+    }
+    .theme-cyan .mini-fader .pct { color: #38bdf8; }
+
+    /* Dual Rig Stage */
+    .dual-rig-grid {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 820px;
+    }
+    .dual-wing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .dual-wing-speakers {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .dual-center-stack {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Shine Sweep Controls */
+    .htx-shine-sweep {
+      animation: htxSweepAnim 4.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    }
+    @keyframes htxSweepAnim {
+      0%, 54% { transform: translateX(-220px); opacity: 0; }
+      66% { opacity: 0.95; }
+      90% { opacity: 0.85; }
+      100% { transform: translateX(260px); opacity: 0; }
+    }
+    .htx-shine-sweep-wide {
+      animation: htxSweepWideAnim 5.2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    }
+    @keyframes htxSweepWideAnim {
+      0%, 56% { transform: translateX(-260px); opacity: 0; }
+      68% { opacity: 0.95; }
+      92% { opacity: 0.85; }
+      100% { transform: translateX(980px); opacity: 0; }
+    }
+    .shine-static .htx-shine-sweep,
+    .shine-static .htx-shine-sweep-wide {
+      display: none !important;
+    }
+    .shine-off .htx-shine-sweep,
+    .shine-off .htx-shine-sweep-wide,
+    .shine-off .htx-static-gloss {
+      display: none !important;
+    }
+
+    /* Cyan Ice Glass Mode Overrides */
+    .theme-cyan .htx-cone-ring { stroke: #38bdf8 !important; }
+    .theme-cyan .htx-cone-orb { fill: #38bdf8 !important; }
+    .theme-cyan .htx-cone-outline { stroke: rgba(56, 189, 248, 0.8) !important; }
+    .theme-cyan .htx-neon-ring { stroke: #38bdf8 !important; }
+    .theme-cyan .htx-air-ripple { stroke: #38bdf8 !important; }
+    .theme-cyan .htx-wire-pos { stroke: #38bdf8 !important; }
+    .theme-cyan .htx-wire-neg { stroke: #0284c7 !important; }
+    .theme-cyan .htx-vfd-text { fill: #38bdf8 !important; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container" id="appRoot">
+    <div class="header-card">
+      <div class="title-wrap">
+        <h1>HomeTheaterX — Cute Glossy + Shine SVG Redesign Preview</h1>
+        <p>Core silhouettes, proportions, and viewBox preserved 100%. Soft chamfered rim lights, piano-black lacquer, jewel catchlights, and diagonal shine sweep.</p>
+      </div>
+      <div class="unit-badge">Standalone Preview • Original app untouched</div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="tab-group">
+        <span class="group-label">View:</span>
+        <button class="pill-btn active" data-tab="compare">Before vs After (All 6)</button>
+        <button class="pill-btn" data-tab="stage51">Full 5.1 Stage</button>
+        <button class="pill-btn" data-tab="dualrig">M-Audio Dual-Rig</button>
+      </div>
+
+      <div class="toggle-group">
+        <span class="group-label">Shine:</span>
+        <button class="pill-btn active" data-shine="animated">Animated Sweep</button>
+        <button class="pill-btn" data-shine="static">Static Gloss</button>
+        <button class="pill-btn" data-shine="off">Off</button>
+      </div>
+
+      <div class="toggle-group">
+        <span class="group-label">Theme:</span>
+        <button class="pill-btn active" data-theme="amber">Amber Gold</button>
+        <button class="pill-btn" data-theme="cyan">Ice Cyan Glass</button>
+      </div>
+
+      <div class="toggle-group">
+        <button class="pill-btn active-pulse" id="btnPulseToggle">Live Bass Pulse: ON</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: BEFORE VS AFTER -->
+    <div id="panel-compare" class="compare-grid"></div>
+
+    <!-- TAB 2: FULL 5.1 STAGE -->
+    <div id="panel-stage51" class="full-stage-panel hidden">
+      <div class="stage-spotlight"></div>
+      <div class="stage-51-grid" id="stage51Grid"></div>
+    </div>
+
+    <!-- TAB 3: M-AUDIO DUAL RIG -->
+    <div id="panel-dualrig" class="full-stage-panel hidden">
+      <div class="stage-spotlight"></div>
+      <div class="dual-rig-grid" id="dualRigGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- EXACT CURRENT SVGs FROM web/index.html (Unique IDs per prefix) ---
+    function makeSurroundOld(p) {
+      return `<svg viewBox="0 0 100 130" style="width:92px;height:124px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3f3f46" /></pattern>
+          <filter id="${p}-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5.4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <path d="M 12,109 L 20,115 L 80,115 L 88,109 L 88,112 L 80,118 L 20,118 L 12,112 Z" fill="#040405" stroke="#52525b" stroke-width="2" />
+        <path d="M 20,40 L 12,34 L 12,109 L 20,115 Z" fill="rgba(20,20,25,0.95)" stroke="#52525b" stroke-width="2" />
+        <path d="M 80,40 L 88,34 L 88,109 L 80,115 Z" fill="rgba(20,20,25,0.95)" stroke="#52525b" stroke-width="2" />
+        <rect x="20" y="40" width="60" height="75" fill="#0c0c10" stroke="#52525b" stroke-width="2" />
+        <rect x="22" y="42" width="56" height="71" rx="1" fill="url(#${p}-mesh)" stroke="#52525b" stroke-width="1.4" />
+        <circle cx="50" cy="65" r="20" fill="rgba(10,10,12,0.95)" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+        <g class="anim-cone" style="transform-origin:50px 65px;">
+          <circle cx="50" cy="65" r="11" class="htx-cone-ring" fill="none" stroke="#f59e0b" stroke-width="1.8" filter="url(#${p}-glow)" />
+        </g>
+        <rect x="30" y="93" width="40" height="12" rx="4" fill="#020204" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" />
+        <rect x="32" y="95" width="36" height="8" rx="2.5" fill="#000000" />
+        <path d="M 20,40 L 80,40 L 88,34 L 68,18 L 32,18 L 12,34 Z" fill="rgba(25,25,30,0.95)" stroke="#52525b" stroke-width="2" />
+      </svg>`;
+    }
+
+    function makeTowerOld(p) {
+      return `<svg viewBox="0 0 120 280" style="width:90px;height:210px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3f3f46" /></pattern>
+          <filter id="${p}-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5.4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-spec" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.45)" /><stop offset="15%" stop-color="rgba(255,255,255,0.6)" /><stop offset="30%" stop-color="rgba(255,255,255,0.1)" /><stop offset="100%" stop-color="rgba(255,255,255,0)" /></linearGradient>
+        </defs>
+        <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#09090b" stroke="#52525b" stroke-width="2" />
+        <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="#141418" stroke="#52525b" stroke-width="2" />
+        <path d="M 10,265 L 15,270 L 105,270 L 110,265" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+        <line x1="25" y1="235" x2="95" y2="235" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" />
+        <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#${p}-spec)" opacity="0.65" />
+        <rect x="30" y="15" width="60" height="230" rx="4" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+        <rect x="33" y="18" width="54" height="105" rx="2" fill="url(#${p}-mesh)" stroke="#52525b" stroke-width="1.4" />
+        <g class="anim-cone" style="transform-origin:60px 65px;">
+          <circle cx="60" cy="45" r="16" class="htx-cone-outline" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+          <circle cx="60" cy="45" r="7" class="htx-cone-orb" fill="#f59e0b" filter="url(#${p}-glow)" />
+          <circle cx="60" cy="85" r="16" class="htx-cone-outline" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+          <circle cx="60" cy="85" r="7" class="htx-cone-orb" fill="#f59e0b" filter="url(#${p}-glow)" />
+        </g>
+        <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
+      </svg>`;
+    }
+
+    function makeSubwooferOld(p) {
+      return `<svg viewBox="0 0 160 260" style="width:110px;height:180px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3f3f46" /><circle cx="2" cy="2" r="0.6" fill="#18181b" /></pattern>
+          <filter id="${p}-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5.4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-cab" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#25252b" /><stop offset="10%" stop-color="#0b0b0e" /><stop offset="50%" stop-color="#040405" /><stop offset="85%" stop-color="#0a0a0d" /><stop offset="100%" stop-color="#1e1e24" /></linearGradient>
+          <linearGradient id="${p}-bez" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4b4b52" /><stop offset="50%" stop-color="#222227" /><stop offset="100%" stop-color="#121215" /></linearGradient>
+          <radialGradient id="${p}-shade" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="transparent" /><stop offset="80%" stop-color="rgba(0,0,0,0.4)" /><stop offset="100%" stop-color="rgba(0,0,0,0.85)" /></radialGradient>
+          <radialGradient id="${p}-fun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#010102" /><stop offset="40%" stop-color="#08080a" /><stop offset="65%" stop-color="#15151c" /><stop offset="80%" stop-color="#292933" /><stop offset="90%" stop-color="#3c3c4a" /><stop offset="96%" stop-color="#121216" /><stop offset="100%" stop-color="#060608" /></radialGradient>
+          <linearGradient id="${p}-hi" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" /><stop offset="3%" stop-color="#ffffff" stop-opacity="0" /><stop offset="97%" stop-color="#ffffff" stop-opacity="0" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" /></linearGradient>
+        </defs>
+        <rect x="20" y="10" width="120" height="240" rx="6" fill="url(#${p}-cab)" stroke="#52525b" stroke-width="2" />
+        <rect x="21" y="11" width="118" height="238" rx="5" fill="none" stroke="url(#${p}-hi)" stroke-width="1.5" />
+        <line x1="24" y1="12" x2="136" y2="12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1" />
+        <g class="anim-cone" style="transform-origin:80px 72px;">
+          <circle cx="80" cy="72" r="52" fill="url(#${p}-bez)" stroke="#52525b" stroke-width="2" />
+          <circle cx="80" cy="72" r="50.5" fill="#050507" />
+          <circle cx="80" cy="72" r="50" fill="url(#${p}-mesh)" />
+          <circle cx="80" cy="72" r="50" fill="url(#${p}-shade)" />
+          <circle cx="80" cy="72" r="51" class="htx-neon-ring anim-neon" fill="none" stroke="#f59e0b" stroke-width="1.5" filter="url(#${p}-glow)" opacity="0.35" />
+        </g>
+        <circle cx="80" cy="192" r="42" fill="url(#${p}-fun)" stroke="#52525b" stroke-width="2" />
+        <circle cx="80" cy="192" r="20" fill="#020204" stroke="#52525b" stroke-width="1" />
+        <g class="anim-ripples">
+          <path class="htx-air-ripple" d="M 62,204 Q 80,215 98,204" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" opacity="0.3" />
+          <path class="htx-air-ripple" d="M 52,212 Q 80,227 108,212" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0.18" />
+        </g>
+      </svg>`;
+    }
+
+    function makeCenterOld(p) {
+      return `<svg viewBox="0 0 200 100" style="width:154px;height:78px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3f3f46" /></pattern>
+          <filter id="${p}-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5.4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <rect x="10" y="15" width="180" height="70" rx="6" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+        <rect x="13" y="18" width="174" height="64" rx="3" fill="url(#${p}-mesh)" stroke="#52525b" stroke-width="1.4" />
+        <circle cx="45" cy="50" r="15" fill="#000000" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+        <circle cx="155" cy="50" r="15" fill="#000000" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+        <g class="anim-cone" style="transform-origin:100px 50px;">
+          <circle cx="100" cy="50" r="24" fill="#18181b" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" />
+          <circle cx="100" cy="50" r="15" class="htx-cone-orb" fill="#f59e0b" filter="url(#${p}-glow)" />
+        </g>
+      </svg>`;
+    }
+
+    function makeSamsungOld(p) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 135" style="width:100%;max-width:340px;height:auto;display:block;">
+        <defs>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2c3037" /><stop offset="14%" stop-color="#121417" /><stop offset="46%" stop-color="#060709" /><stop offset="52%" stop-color="#282c34" /><stop offset="58%" stop-color="#090a0d" /><stop offset="92%" stop-color="#131519" /><stop offset="100%" stop-color="#22252c" /></linearGradient>
+          <linearGradient id="${p}-slot" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#525864" /><stop offset="25%" stop-color="#8b92a0" /><stop offset="55%" stop-color="#606673" /><stop offset="85%" stop-color="#9aa1af" /><stop offset="100%" stop-color="#4e545f" /></linearGradient>
+          <linearGradient id="${p}-sheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.09" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-matte" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1f2127" /><stop offset="35%" stop-color="#15171c" /><stop offset="100%" stop-color="#0d0e11" /></linearGradient>
+          <linearGradient id="${p}-curved" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#07080a" /><stop offset="24%" stop-color="#353b46" /><stop offset="38%" stop-color="#13161b" /><stop offset="84%" stop-color="#07080a" /><stop offset="100%" stop-color="#1c1f25" /></linearGradient>
+          <linearGradient id="${p}-chrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9ca3af" /><stop offset="50%" stop-color="#3a3f47" /><stop offset="100%" stop-color="#b4bac5" /></linearGradient>
+          <filter id="${p}-vfd" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="1.4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <rect x="62" y="113" width="56" height="6" rx="2" fill="#070809" />
+        <rect x="802" y="113" width="56" height="6" rx="2" fill="#070809" />
+        <rect x="20" y="15" width="880" height="99" rx="4" fill="#0c0d10" stroke="#3f444e" stroke-width="1.3" />
+        <line x1="24" y1="16" x2="896" y2="16" stroke="#525864" stroke-width="1" />
+        <path d="M 21 19 Q 21 16 24 16 L 896 16 Q 899 16 899 19 L 899 79 L 21 79 Z" fill="url(#${p}-gloss)" />
+        <rect x="21" y="36" width="878" height="3.2" fill="#030304" />
+        <line x1="21" y1="39.5" x2="899" y2="39.5" stroke="#383c45" stroke-width="0.8" />
+        <rect x="22" y="33.5" width="292" height="8.5" rx="1.5" fill="url(#${p}-slot)" stroke="#23262d" stroke-width="0.8" />
+        <rect x="26" y="36.2" width="284" height="3" rx="0.8" fill="#181a1f" />
+        <text x="42" y="62.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="13.5" letter-spacing="2.2" fill="#aeb5c0">SAMSUNG</text>
+        <rect x="382" y="44" width="136" height="29" rx="2.5" fill="#050709" stroke="#252931" stroke-width="1" />
+        <g filter="url(#${p}-vfd)"><text class="htx-vfd-text" x="450" y="63.5" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="14.5" letter-spacing="2.6" fill="#46e8c8">AUX 1</text></g>
+        <g transform="translate(566, 51)" opacity="0.92">
+          <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+          <path d="M 5.5 9.5 L 9 5 L 12.5 9.5 Z" fill="#c7cdd6" /><rect x="5.5" y="11" width="7" height="1.5" fill="#c7cdd6" />
+          <g transform="translate(38,0)"><rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" /><rect x="5" y="4.5" width="8" height="8" rx="1" fill="none" stroke="#c7cdd6" stroke-width="1.1" /><text x="9" y="10.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="6.8" fill="#c7cdd6">F</text></g>
+          <g transform="translate(76,0)"><rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" /><rect x="5.5" y="5" width="7" height="7" rx="0.8" fill="#c7cdd6" /></g>
+          <g transform="translate(114,0)"><rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" /><path d="M 5 5.2 L 9.5 8.5 L 5 11.8 Z" fill="#c7cdd6" /><rect x="10.8" y="5.5" width="1.3" height="6" fill="#c7cdd6" /><rect x="13" y="5.5" width="1.3" height="6" fill="#c7cdd6" /></g>
+        </g>
+        <rect x="728" y="41" width="126" height="36" rx="2" fill="url(#${p}-curved)" stroke="#23262c" stroke-width="0.9" />
+        <line x1="762" y1="42" x2="762" y2="76" stroke="#ffffff" stroke-width="1.4" opacity="0.18" />
+        <g transform="translate(862, 41)"><rect x="0" y="0" width="32" height="36" rx="2" fill="#101216" stroke="#2d313a" stroke-width="0.9" /><g transform="translate(16, 18)" stroke="#b8bec8" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M -3.8 -3.2 A 5 5 0 1 0 3.8 -3.2" /><line x1="0" y1="-5.5" x2="0" y2="-1" /></g></g>
+        <polygon points="155,16 300,16 258,79 115,79" fill="url(#${p}-sheen)" />
+        <path d="M 21 79 L 899 79 L 896 111 Q 895 113 891 113 L 29 113 Q 25 113 24 111 Z" fill="url(#${p}-matte)" />
+        <line x1="21" y1="79" x2="899" y2="79" stroke="#050506" stroke-width="1.5" />
+        <line x1="21" y1="80.2" x2="899" y2="80.2" stroke="#30343d" stroke-width="0.8" />
+        <g transform="translate(278, 96)"><circle cx="0" cy="0" r="8.5" fill="#090a0c" stroke="#363a43" stroke-width="1.2" /><circle cx="0" cy="0" r="5" fill="#040405" /><circle cx="-1.5" cy="-1.5" r="1.4" fill="#3a4452" opacity="0.75" /></g>
+        <g transform="translate(458, 86)">
+          <rect x="0" y="0" width="166" height="20" rx="10" fill="#181a20" stroke="#353943" stroke-width="1.1" />
+          <text x="11" y="8" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 1</text>
+          <g transform="translate(29, 10)"><circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#${p}-chrome)" stroke-width="1.6" /><circle cx="0" cy="0" r="3.3" fill="#000000" /></g>
+          <text x="45" y="15" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 2</text>
+          <g transform="translate(64, 10)"><circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#${p}-chrome)" stroke-width="1.6" /><circle cx="0" cy="0" r="3.3" fill="#000000" /></g>
+          <g transform="translate(88, 4.5)"><text x="14" y="-1.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="3.8" fill="#89909c">5V 500mA</text><rect x="0" y="0" width="28" height="11" rx="1.6" fill="#070809" stroke="url(#${p}-chrome)" stroke-width="1.3" /><rect x="3" y="4" width="22" height="3.2" rx="0.5" fill="#a8aeb8" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeMaudioOld(p) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 250" style="width:130px;height:125px;">
+        <defs>
+          <linearGradient id="${p}-body" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2c3038" /><stop offset="35%" stop-color="#17191e" /><stop offset="75%" stop-color="#0e1013" /><stop offset="100%" stop-color="#1f2329" /></linearGradient>
+          <linearGradient id="${p}-sheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" /><stop offset="50%" stop-color="#ffffff" stop-opacity="0.015" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" /></linearGradient>
+          <linearGradient id="${p}-wheel" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#111215" /><stop offset="30%" stop-color="#3b404b" /><stop offset="70%" stop-color="#1a1c21" /><stop offset="100%" stop-color="#0b0c0e" /></linearGradient>
+          <linearGradient id="${p}-port" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6b717c" /><stop offset="50%" stop-color="#c3c9d3" /><stop offset="100%" stop-color="#585d66" /></linearGradient>
+          <filter id="${p}-led" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.0" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <rect x="62" y="18" width="24" height="14" rx="2.5" fill="url(#${p}-wheel)" stroke="#3e434d" stroke-width="1" />
+        <rect x="122" y="25" width="15" height="5" rx="1" fill="url(#${p}-port)" /><rect x="163" y="25" width="15" height="5" rx="1" fill="url(#${p}-port)" />
+        <rect x="61" y="216" width="32" height="4.5" rx="1.5" fill="#181a1f" stroke="#363a42" stroke-width="0.8" />
+        <rect x="73" y="216" width="8" height="7" rx="1.5" fill="#4b505a" stroke="#858b96" stroke-width="0.8" />
+        <rect x="124" y="216" width="15" height="5" rx="1" fill="url(#${p}-port)" />
+        <path d="M 163 216 L 187 216 L 185 221.5 L 165 221.5 Z" fill="url(#${p}-port)" />
+        <rect x="44" y="29" width="172" height="188" rx="15" fill="url(#${p}-body)" stroke="#484d57" stroke-width="1.5" />
+        <rect x="46.5" y="31.5" width="167" height="183" rx="13" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.14" />
+        <polygon points="46,42 155,31 214,105 46,155" fill="url(#${p}-sheen)" />
+        <text x="130" y="79" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="19.5" letter-spacing="1.4" fill="#e8edf5">M-AUDIO</text>
+        <g transform="translate(74, 106)">
+          <rect x="0" y="0" width="21" height="54" rx="10.5" fill="#0d0e11" stroke="#626875" stroke-width="1.5" />
+          <rect x="2.4" y="2.4" width="16.2" height="49.2" rx="8.1" fill="#23262d" />
+          <circle cx="10.5" cy="34" r="2.3" fill="#eef2f7" opacity="0.92" />
+          <g filter="url(#${p}-led)"><circle cx="10.5" cy="44" r="3.1" fill="#ff7ae5" /><circle cx="10.5" cy="44" r="1.5" fill="#ffffff" /></g>
+        </g>
+      </svg>`;
+    }
+
+    // --- UPGRADED CUTE GLOSSY + SHINE SVGs ---
+    function makeSurroundNew(p, w = 92, h = 124) {
+      return `<svg viewBox="0 0 100 130" style="width:${w}px;height:${h}px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="3.5" height="3.5" patternUnits="userSpaceOnUse"><circle cx="1.75" cy="1.75" r="0.95" fill="#464857" /><circle cx="1.75" cy="1.75" r="0.45" fill="#13141a" /></pattern>
+          <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48" /><stop offset="28%" stop-color="#6b7082" /><stop offset="72%" stop-color="#353845" /><stop offset="100%" stop-color="#22242e" /></linearGradient>
+          <linearGradient id="${p}-lacquer" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2a2d3a" /><stop offset="22%" stop-color="#111218" /><stop offset="65%" stop-color="#060609" /><stop offset="100%" stop-color="#1b1d26" /></linearGradient>
+          <linearGradient id="${p}-top" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#3c4052" /><stop offset="45%" stop-color="#1d1f28" /><stop offset="100%" stop-color="#0e0f14" /></linearGradient>
+          <linearGradient id="${p}-sl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b2e3b" /><stop offset="100%" stop-color="#0c0d12" /></linearGradient>
+          <linearGradient id="${p}-sr" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#232530" /><stop offset="100%" stop-color="#090a0e" /></linearGradient>
+          <radialGradient id="${p}-mdepth" cx="42%" cy="38%" r="62%"><stop offset="0%" stop-color="rgba(255,255,255,0.05)" /><stop offset="65%" stop-color="rgba(0,0,0,0.38)" /><stop offset="100%" stop-color="rgba(0,0,0,0.85)" /></radialGradient>
+          <radialGradient id="${p}-cush" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#242733" /><stop offset="65%" stop-color="#101117" /><stop offset="100%" stop-color="#050507" /></radialGradient>
+          <radialGradient id="${p}-dome" cx="38%" cy="35%" r="65%"><stop offset="0%" stop-color="#2e3140" /><stop offset="55%" stop-color="#111218" /><stop offset="100%" stop-color="#050507" /></radialGradient>
+          <linearGradient id="${p}-amber" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde68a" /><stop offset="45%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#d97706" /></linearGradient>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" /><stop offset="35%" stop-color="#ffffff" stop-opacity="0.07" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.28" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.34" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <clipPath id="${p}-clip"><path d="M 32,18 L 68,18 L 88,34 L 88,112 L 80,118 L 20,118 L 12,112 L 12,34 Z" /></clipPath>
+        </defs>
+        <path d="M 12,109 L 20,115 L 80,115 L 88,109 L 88,112 L 80,118 L 20,118 L 12,112 Z" fill="#07070a" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M 20,40 L 12,34 L 12,109 L 20,115 Z" fill="url(#${p}-sl)" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M 80,40 L 88,34 L 88,109 L 80,115 Z" fill="url(#${p}-sr)" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <rect x="20" y="40" width="60" height="75" rx="2.5" fill="url(#${p}-lacquer)" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <rect x="22" y="42" width="56" height="71" rx="2" fill="url(#${p}-mesh)" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+        <rect x="22" y="42" width="56" height="71" rx="2" fill="url(#${p}-mdepth)" />
+        <circle cx="50" cy="65" r="20.5" fill="url(#${p}-cush)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+        <circle cx="50" cy="65" r="16.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+        <g class="anim-cone" style="transform-origin:50px 65px;">
+          <circle cx="50" cy="65" r="12" class="htx-cone-ring" fill="none" stroke="url(#${p}-amber)" stroke-width="2.2" filter="url(#${p}-glow)" />
+          <circle cx="50" cy="65" r="9.2" fill="url(#${p}-dome)" stroke="rgba(255,255,255,0.15)" stroke-width="0.7" />
+          <ellipse cx="46.6" cy="61.5" rx="3.4" ry="1.8" transform="rotate(-30 46.6 61.5)" fill="#ffffff" opacity="0.72" />
+          <circle cx="53" cy="68.5" r="1" fill="#ffffff" opacity="0.32" />
+        </g>
+        <rect x="30" y="93" width="40" height="12" rx="5" fill="#050508" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+        <rect x="32.5" y="95.2" width="35" height="7.6" rx="3.5" fill="#000000" />
+        <path d="M 34,95.4 L 66,95.4" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" stroke-linecap="round" />
+        <path d="M 20,40 L 80,40 L 88,34 L 68,18 L 32,18 L 12,34 Z" fill="url(#${p}-top)" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <line x1="20" y1="40" x2="80" y2="40" stroke="rgba(255,255,255,0.42)" stroke-width="1" stroke-linecap="round" />
+        <line x1="33" y1="19" x2="67" y2="19" stroke="rgba(255,255,255,0.22)" stroke-width="0.8" stroke-linecap="round" />
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <polygon class="htx-static-gloss" points="10,20 44,18 28,118 10,118" fill="url(#${p}-gloss)" />
+          <g class="htx-shine-sweep"><polygon points="10,10 34,10 10,124 -14,124" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeTowerNew(p, w = 90, h = 210) {
+      return `<svg viewBox="0 0 120 280" style="width:${w}px;height:${h}px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="3.5" height="3.5" patternUnits="userSpaceOnUse"><circle cx="1.75" cy="1.75" r="0.95" fill="#464857" /><circle cx="1.75" cy="1.75" r="0.45" fill="#13141a" /></pattern>
+          <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.50" /><stop offset="25%" stop-color="#767c91" /><stop offset="70%" stop-color="#383b4a" /><stop offset="100%" stop-color="#20222b" /></linearGradient>
+          <linearGradient id="${p}-lacq" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2a2d3a" /><stop offset="16%" stop-color="#0f1016" /><stop offset="35%" stop-color="#1b1e29" /><stop offset="52%" stop-color="#060609" /><stop offset="86%" stop-color="#0c0d12" /><stop offset="100%" stop-color="#222530" /></linearGradient>
+          <linearGradient id="${p}-chr" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4b5060" /><stop offset="30%" stop-color="#d4d8e4" /><stop offset="50%" stop-color="#ffffff" /><stop offset="75%" stop-color="#8b92a6" /><stop offset="100%" stop-color="#3b3f4d" /></linearGradient>
+          <linearGradient id="${p}-bglass" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#262936" /><stop offset="45%" stop-color="#101219" /><stop offset="100%" stop-color="#1c1f29" /></linearGradient>
+          <linearGradient id="${p}-gspec" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.52)" /><stop offset="20%" stop-color="rgba(255,255,255,0.68)" /><stop offset="42%" stop-color="rgba(255,255,255,0.12)" /><stop offset="100%" stop-color="rgba(255,255,255,0)" /></linearGradient>
+          <radialGradient id="${p}-mdepth" cx="45%" cy="40%" r="60%"><stop offset="0%" stop-color="rgba(255,255,255,0.05)" /><stop offset="70%" stop-color="rgba(0,0,0,0.42)" /><stop offset="100%" stop-color="rgba(0,0,0,0.85)" /></radialGradient>
+          <radialGradient id="${p}-cout" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#252834" /><stop offset="70%" stop-color="#111218" /><stop offset="100%" stop-color="#050507" /></radialGradient>
+          <radialGradient id="${p}-aorb" cx="35%" cy="32%" r="68%"><stop offset="0%" stop-color="#fef08a" /><stop offset="42%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></radialGradient>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" /><stop offset="32%" stop-color="#ffffff" stop-opacity="0.06" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.26" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.34" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <clipPath id="${p}-clip"><rect x="30" y="15" width="60" height="230" rx="5.5" /></clipPath>
+        </defs>
+        <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#07080b" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="url(#${p}-bglass)" stroke="url(#${p}-rim)" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M 11,265 L 16,270 L 104,270 L 109,265" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.2" stroke-linecap="round" />
+        <line x1="25" y1="235" x2="95" y2="235" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" />
+        <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#${p}-gspec)" opacity="0.72" />
+        <rect x="30" y="15" width="60" height="230" rx="5.5" fill="url(#${p}-lacq)" stroke="url(#${p}-rim)" stroke-width="1.9" />
+        <rect x="31.5" y="16.5" width="57" height="227" rx="4.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" />
+        <line x1="35" y1="16.5" x2="85" y2="16.5" stroke="rgba(255,255,255,0.38)" stroke-width="1" stroke-linecap="round" />
+        <rect x="33" y="18" width="54" height="105" rx="3.5" fill="url(#${p}-mesh)" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+        <rect x="33" y="18" width="54" height="105" rx="3.5" fill="url(#${p}-mdepth)" />
+        <g class="anim-cone" style="transform-origin:60px 65px;">
+          <circle cx="60" cy="45" r="16.2" class="htx-cone-outline" fill="url(#${p}-cout)" stroke="url(#${p}-aorb)" stroke-width="1.2" />
+          <circle cx="60" cy="45" r="7.5" class="htx-cone-orb" fill="url(#${p}-aorb)" filter="url(#${p}-glow)" />
+          <circle cx="60" cy="85" r="16.2" class="htx-cone-outline" fill="url(#${p}-cout)" stroke="url(#${p}-aorb)" stroke-width="1.2" />
+          <circle cx="60" cy="85" r="7.5" class="htx-cone-orb" fill="url(#${p}-aorb)" filter="url(#${p}-glow)" />
+          <ellipse cx="57.4" cy="42.4" rx="2.4" ry="1.2" transform="rotate(-32 57.4 42.4)" fill="#ffffff" opacity="0.82" />
+          <ellipse cx="57.4" cy="82.4" rx="2.4" ry="1.2" transform="rotate(-32 57.4 82.4)" fill="#ffffff" opacity="0.82" />
+        </g>
+        <rect x="30.5" y="121.6" width="59" height="3.2" rx="1" fill="url(#${p}-chr)" />
+        <rect x="51" y="137" width="18" height="3.5" rx="1.75" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" />
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <polygon class="htx-static-gloss" points="30,15 62,15 44,245 30,245" fill="url(#${p}-gloss)" />
+          <rect class="htx-static-gloss" x="35" y="126" width="4" height="114" rx="2" fill="rgba(255,255,255,0.06)" />
+          <g class="htx-shine-sweep"><polygon points="20,10 52,10 12,250 -20,250" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeSubwooferNew(p, w = 110, h = 180) {
+      return `<svg viewBox="0 0 160 260" style="width:${w}px;height:${h}px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#464857" /><circle cx="2" cy="2" r="0.55" fill="#14151c" /></pattern>
+          <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48" /><stop offset="25%" stop-color="#6e7387" /><stop offset="72%" stop-color="#353846" /><stop offset="100%" stop-color="#1e2028" /></linearGradient>
+          <linearGradient id="${p}-cab" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2c2f3b" /><stop offset="14%" stop-color="#101117" /><stop offset="50%" stop-color="#050508" /><stop offset="86%" stop-color="#0d0e13" /><stop offset="100%" stop-color="#222530" /></linearGradient>
+          <linearGradient id="${p}-bez" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7b8194" /><stop offset="45%" stop-color="#2a2d36" /><stop offset="100%" stop-color="#121318" /></linearGradient>
+          <radialGradient id="${p}-shade" cx="42%" cy="40%" r="58%"><stop offset="0%" stop-color="rgba(255,255,255,0.06)" /><stop offset="75%" stop-color="rgba(0,0,0,0.45)" /><stop offset="100%" stop-color="rgba(0,0,0,0.88)" /></radialGradient>
+          <radialGradient id="${p}-ic" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#2b2e3b" /><stop offset="55%" stop-color="#0f1016" /><stop offset="100%" stop-color="#030305" /></radialGradient>
+          <radialGradient id="${p}-fun" cx="48%" cy="46%" r="52%"><stop offset="0%" stop-color="#010102" /><stop offset="38%" stop-color="#07070a" /><stop offset="62%" stop-color="#171822" /><stop offset="78%" stop-color="#303342" /><stop offset="90%" stop-color="#4e5266" /><stop offset="96%" stop-color="#171820" /><stop offset="100%" stop-color="#07070a" /></radialGradient>
+          <linearGradient id="${p}-hi" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" /><stop offset="5%" stop-color="#ffffff" stop-opacity="0.03" /><stop offset="95%" stop-color="#ffffff" stop-opacity="0.03" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" /></linearGradient>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" /><stop offset="38%" stop-color="#ffffff" stop-opacity="0.05" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.25" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.32" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <clipPath id="${p}-clip"><rect x="20" y="10" width="120" height="240" rx="8" /></clipPath>
+        </defs>
+        <rect x="20" y="10" width="120" height="240" rx="8" fill="url(#${p}-cab)" stroke="url(#${p}-rim)" stroke-width="2" />
+        <rect x="21.5" y="11.5" width="117" height="237" rx="7" fill="none" stroke="url(#${p}-hi)" stroke-width="1.4" />
+        <line x1="26" y1="12" x2="134" y2="12" stroke="#ffffff" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round" />
+        <g class="anim-cone" style="transform-origin:80px 72px;">
+          <circle cx="80" cy="72" r="52.5" fill="url(#${p}-bez)" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+          <circle cx="80" cy="72" r="50.5" fill="#060609" />
+          <circle cx="80" cy="72" r="38" fill="url(#${p}-ic)" opacity="0.65" />
+          <circle cx="80" cy="72" r="16" fill="#151720" stroke="rgba(245,158,11,0.28)" stroke-width="1" />
+          <ellipse cx="73" cy="65" rx="6" ry="3.2" transform="rotate(-32 73 65)" fill="#ffffff" opacity="0.22" />
+          <circle cx="80" cy="72" r="50" fill="url(#${p}-mesh)" />
+          <circle cx="80" cy="72" r="50" fill="url(#${p}-shade)" />
+          <path d="M 43,36 A 51,51 0 0 1 116,35" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="80" cy="72" r="51" class="htx-neon-ring anim-neon" fill="none" stroke="#f59e0b" stroke-width="1.6" filter="url(#${p}-glow)" opacity="0.45" />
+        </g>
+        <circle cx="80" cy="192" r="42" fill="url(#${p}-fun)" stroke="url(#${p}-rim)" stroke-width="1.8" />
+        <path d="M 48,165 A 41,41 0 0 1 112,165" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.3" stroke-linecap="round" />
+        <circle cx="80" cy="192" r="20" fill="#020204" stroke="rgba(255,255,255,0.20)" stroke-width="1" />
+        <ellipse cx="72" cy="184" rx="5" ry="2.2" transform="rotate(-30 72 184)" fill="#ffffff" opacity="0.16" />
+        <g class="anim-ripples">
+          <path class="htx-air-ripple" d="M 62,204 Q 80,215 98,204" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round" opacity="0.4" />
+          <path class="htx-air-ripple" d="M 52,212 Q 80,227 108,212" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0.25" />
+        </g>
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <polygon class="htx-static-gloss" points="20,10 92,10 54,250 20,250" fill="url(#${p}-gloss)" />
+          <g class="htx-shine-sweep"><polygon points="10,0 56,0 -4,260 -50,260" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeCenterNew(p, w = 154, h = 78) {
+      return `<svg viewBox="0 0 200 100" style="width:${w}px;height:${h}px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="${p}-mesh" width="3.8" height="3.8" patternUnits="userSpaceOnUse"><circle cx="1.9" cy="1.9" r="0.95" fill="#464857" /><circle cx="1.9" cy="1.9" r="0.45" fill="#13141a" /></pattern>
+          <filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48" /><stop offset="28%" stop-color="#6e7387" /><stop offset="72%" stop-color="#353846" /><stop offset="100%" stop-color="#1e2028" /></linearGradient>
+          <linearGradient id="${p}-lacq" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2c2f3c" /><stop offset="30%" stop-color="#111218" /><stop offset="70%" stop-color="#060609" /><stop offset="100%" stop-color="#1f212b" /></linearGradient>
+          <radialGradient id="${p}-mdepth" cx="45%" cy="38%" r="62%"><stop offset="0%" stop-color="rgba(255,255,255,0.06)" /><stop offset="70%" stop-color="rgba(0,0,0,0.40)" /><stop offset="100%" stop-color="rgba(0,0,0,0.85)" /></radialGradient>
+          <radialGradient id="${p}-scone" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#2b2e3b" /><stop offset="55%" stop-color="#0f1016" /><stop offset="100%" stop-color="#040406" /></radialGradient>
+          <radialGradient id="${p}-wave" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#252834" /><stop offset="70%" stop-color="#111218" /><stop offset="100%" stop-color="#050507" /></radialGradient>
+          <radialGradient id="${p}-aorb" cx="36%" cy="32%" r="68%"><stop offset="0%" stop-color="#fef08a" /><stop offset="45%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></radialGradient>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" /><stop offset="40%" stop-color="#ffffff" stop-opacity="0.06" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.26" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.34" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <clipPath id="${p}-clip"><rect x="10" y="15" width="180" height="70" rx="8" /></clipPath>
+        </defs>
+        <rect x="10" y="15" width="180" height="70" rx="8" fill="url(#${p}-lacq)" stroke="url(#${p}-rim)" stroke-width="2" />
+        <line x1="18" y1="16.5" x2="182" y2="16.5" stroke="rgba(255,255,255,0.40)" stroke-width="1" stroke-linecap="round" />
+        <rect x="13" y="18" width="174" height="64" rx="5.5" fill="url(#${p}-mesh)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
+        <rect x="13" y="18" width="174" height="64" rx="5.5" fill="url(#${p}-mdepth)" />
+        <circle cx="45" cy="50" r="15.5" fill="url(#${p}-scone)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" />
+        <circle cx="45" cy="50" r="10.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+        <circle cx="45" cy="50" r="5.5" fill="#181a24" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" />
+        <ellipse cx="42.8" cy="47.8" rx="2.1" ry="1.1" transform="rotate(-30 42.8 47.8)" fill="#ffffff" opacity="0.55" />
+        <circle cx="155" cy="50" r="15.5" fill="url(#${p}-scone)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" />
+        <circle cx="155" cy="50" r="10.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+        <circle cx="155" cy="50" r="5.5" fill="#181a24" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" />
+        <ellipse cx="152.8" cy="47.8" rx="2.1" ry="1.1" transform="rotate(-30 152.8 47.8)" fill="#ffffff" opacity="0.55" />
+        <g class="anim-cone" style="transform-origin:100px 50px;">
+          <circle cx="100" cy="50" r="24.5" fill="url(#${p}-wave)" stroke="rgba(255,255,255,0.24)" stroke-width="1.3" />
+          <circle cx="100" cy="50" r="15.2" class="htx-cone-orb" fill="url(#${p}-aorb)" filter="url(#${p}-glow)" />
+          <ellipse cx="94.5" cy="44.5" rx="4.6" ry="2.2" transform="rotate(-32 94.5 44.5)" fill="#ffffff" opacity="0.80" />
+          <circle cx="104.5" cy="54.8" r="1.4" fill="#ffffff" opacity="0.35" />
+        </g>
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <polygon class="htx-static-gloss" points="10,15 104,15 72,85 10,85" fill="url(#${p}-gloss)" />
+          <g class="htx-shine-sweep"><polygon points="0,10 38,10 -10,90 -48,90" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeSamsungNew(p, label = "AUX 1") {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 135" style="width:100%;max-width:340px;height:auto;display:block;">
+        <defs>
+          <linearGradient id="${p}-gloss" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#353a46" /><stop offset="14%" stop-color="#14171d" /><stop offset="46%" stop-color="#06070a" /><stop offset="52%" stop-color="#2c313d" /><stop offset="58%" stop-color="#090a0e" /><stop offset="92%" stop-color="#161920" /><stop offset="100%" stop-color="#282c36" /></linearGradient>
+          <linearGradient id="${p}-slot" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#5c6372" /><stop offset="25%" stop-color="#a5adbd" /><stop offset="55%" stop-color="#707787" /><stop offset="85%" stop-color="#b4bccb" /><stop offset="100%" stop-color="#555c69" /></linearGradient>
+          <linearGradient id="${p}-sheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.04" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-matte" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#23262e" /><stop offset="35%" stop-color="#16181e" /><stop offset="100%" stop-color="#0d0e12" /></linearGradient>
+          <linearGradient id="${p}-curved" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#08090c" /><stop offset="24%" stop-color="#404857" /><stop offset="38%" stop-color="#161a21" /><stop offset="84%" stop-color="#08090c" /><stop offset="100%" stop-color="#22262e" /></linearGradient>
+          <linearGradient id="${p}-chrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d1d5db" /><stop offset="50%" stop-color="#4b515c" /><stop offset="100%" stop-color="#e5e7eb" /></linearGradient>
+          <linearGradient id="${p}-vfdg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" /><stop offset="48%" stop-color="#ffffff" stop-opacity="0.04" /><stop offset="52%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.22" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.30" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <filter id="${p}-vfd" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="1.6" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <clipPath id="${p}-clip"><rect x="20" y="15" width="880" height="99" rx="5.5" /></clipPath>
+        </defs>
+        <rect x="62" y="113" width="56" height="6" rx="2.5" fill="#070809" />
+        <rect x="802" y="113" width="56" height="6" rx="2.5" fill="#070809" />
+        <rect x="20" y="15" width="880" height="99" rx="5.5" fill="#0c0d10" stroke="#4b5260" stroke-width="1.3" />
+        <line x1="25" y1="16" x2="895" y2="16" stroke="rgba(255,255,255,0.42)" stroke-width="1" stroke-linecap="round" />
+        <path d="M 21 19 Q 21 16 24 16 L 896 16 Q 899 16 899 19 L 899 79 L 21 79 Z" fill="url(#${p}-gloss)" />
+        <rect x="21" y="36" width="878" height="3.2" fill="#030304" />
+        <line x1="21" y1="39.5" x2="899" y2="39.5" stroke="#454a56" stroke-width="0.8" />
+        <rect x="22" y="33.5" width="292" height="8.5" rx="2" fill="url(#${p}-slot)" stroke="#23262d" stroke-width="0.8" />
+        <rect x="26" y="36.2" width="284" height="3" rx="0.8" fill="#181a1f" />
+        <line x1="24" y1="34.2" x2="312" y2="34.2" stroke="rgba(255,255,255,0.45)" stroke-width="0.6" />
+        <text x="42" y="62.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="13.5" letter-spacing="2.2" fill="#c7cedb">SAMSUNG</text>
+        <rect x="382" y="44" width="136" height="29" rx="3.5" fill="#050709" stroke="#313642" stroke-width="1" />
+        <g filter="url(#${p}-vfd)"><text class="htx-vfd-text" x="450" y="63.5" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="14.5" letter-spacing="2.6" fill="#46e8c8">${label}</text></g>
+        <polygon class="htx-static-gloss" points="383,45 456,45 426,72 383,72" fill="url(#${p}-vfdg)" />
+        <g transform="translate(566, 51)" opacity="0.95">
+          <rect x="0" y="0" width="18" height="17" rx="3.5" fill="rgba(255,255,255,0.06)" stroke="#4c5260" stroke-width="0.8" />
+          <path d="M 5.5 9.5 L 9 5 L 12.5 9.5 Z" fill="#d8dee8" /><rect x="5.5" y="11" width="7" height="1.5" fill="#d8dee8" />
+          <g transform="translate(38,0)"><rect x="0" y="0" width="18" height="17" rx="3.5" fill="rgba(255,255,255,0.06)" stroke="#4c5260" stroke-width="0.8" /><rect x="5" y="4.5" width="8" height="8" rx="1.2" fill="none" stroke="#d8dee8" stroke-width="1.1" /><text x="9" y="10.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="6.8" fill="#d8dee8">F</text></g>
+          <g transform="translate(76,0)"><rect x="0" y="0" width="18" height="17" rx="3.5" fill="rgba(255,255,255,0.06)" stroke="#4c5260" stroke-width="0.8" /><rect x="5.5" y="5" width="7" height="7" rx="1" fill="#d8dee8" /></g>
+          <g transform="translate(114,0)"><rect x="0" y="0" width="18" height="17" rx="3.5" fill="rgba(255,255,255,0.06)" stroke="#4c5260" stroke-width="0.8" /><path d="M 5 5.2 L 9.5 8.5 L 5 11.8 Z" fill="#d8dee8" /><rect x="10.8" y="5.5" width="1.3" height="6" fill="#d8dee8" /><rect x="13" y="5.5" width="1.3" height="6" fill="#d8dee8" /></g>
+        </g>
+        <rect x="728" y="41" width="126" height="36" rx="2.5" fill="url(#${p}-curved)" stroke="#2c3038" stroke-width="0.9" />
+        <line x1="762" y1="42" x2="762" y2="76" stroke="#ffffff" stroke-width="1.5" opacity="0.26" />
+        <g transform="translate(862, 41)"><rect x="0" y="0" width="32" height="36" rx="2.5" fill="#121419" stroke="#3c414d" stroke-width="0.9" /><g transform="translate(16, 18)" stroke="#cdd3de" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M -3.8 -3.2 A 5 5 0 1 0 3.8 -3.2" /><line x1="0" y1="-5.5" x2="0" y2="-1" /></g></g>
+        <polygon class="htx-static-gloss" points="155,16 300,16 258,79 115,79" fill="url(#${p}-sheen)" />
+        <path d="M 21 79 L 899 79 L 896 111 Q 895 113 891 113 L 29 113 Q 25 113 24 111 Z" fill="url(#${p}-matte)" />
+        <line x1="21" y1="79" x2="899" y2="79" stroke="#050506" stroke-width="1.5" />
+        <line x1="21" y1="80.2" x2="899" y2="80.2" stroke="#3b404c" stroke-width="0.9" />
+        <g transform="translate(278, 96)"><circle cx="0" cy="0" r="8.5" fill="#090a0c" stroke="#424754" stroke-width="1.2" /><circle cx="0" cy="0" r="5" fill="#040405" /><circle cx="-1.6" cy="-1.6" r="1.5" fill="#7c8ea8" opacity="0.85" /></g>
+        <g transform="translate(458, 86)">
+          <rect x="0" y="0" width="166" height="20" rx="10" fill="#1a1c23" stroke="#434856" stroke-width="1.1" />
+          <text x="11" y="8" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#9ca3b0">MIC 1</text>
+          <g transform="translate(29, 10)"><circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#${p}-chrome)" stroke-width="1.7" /><circle cx="0" cy="0" r="3.3" fill="#000000" /></g>
+          <text x="45" y="15" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#9ca3b0">MIC 2</text>
+          <g transform="translate(64, 10)"><circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#${p}-chrome)" stroke-width="1.7" /><circle cx="0" cy="0" r="3.3" fill="#000000" /></g>
+          <g transform="translate(88, 4.5)"><text x="14" y="-1.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="3.8" fill="#9ca3b0">5V 500mA</text><rect x="0" y="0" width="28" height="11" rx="2" fill="#070809" stroke="url(#${p}-chrome)" stroke-width="1.3" /><rect x="3" y="4" width="22" height="3.2" rx="0.5" fill="#bcc2cc" /></g>
+        </g>
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <g class="htx-shine-sweep-wide"><polygon points="0,12 110,12 60,118 -50,118" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeMaudioNew(p, w = 130, h = 125) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 250" style="width:${w}px;height:${h}px;">
+        <defs>
+          <linearGradient id="${p}-body" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#353a46" /><stop offset="32%" stop-color="#191c23" /><stop offset="72%" stop-color="#0e1014" /><stop offset="100%" stop-color="#252932" /></linearGradient>
+          <linearGradient id="${p}-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" /><stop offset="35%" stop-color="#6b7280" /><stop offset="100%" stop-color="#2c313b" /></linearGradient>
+          <linearGradient id="${p}-sheen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" /><stop offset="50%" stop-color="#ffffff" stop-opacity="0.03" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" /></linearGradient>
+          <linearGradient id="${p}-wheel" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#14161a" /><stop offset="30%" stop-color="#484f5e" /><stop offset="70%" stop-color="#1d2027" /><stop offset="100%" stop-color="#0d0e11" /></linearGradient>
+          <linearGradient id="${p}-port" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#767d8a" /><stop offset="50%" stop-color="#dce1eb" /><stop offset="100%" stop-color="#606673" /></linearGradient>
+          <linearGradient id="${p}-sweep" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0" /><stop offset="45%" stop-color="#ffffff" stop-opacity="0.24" /><stop offset="55%" stop-color="#ffffff" stop-opacity="0.32" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+          <filter id="${p}-led" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <clipPath id="${p}-clip"><rect x="44" y="29" width="172" height="188" rx="16" /></clipPath>
+        </defs>
+        <rect x="62" y="18" width="24" height="14" rx="3" fill="url(#${p}-wheel)" stroke="#4c5260" stroke-width="1" />
+        <rect x="122" y="25" width="15" height="5" rx="1.2" fill="url(#${p}-port)" /><rect x="163" y="25" width="15" height="5" rx="1.2" fill="url(#${p}-port)" />
+        <rect x="61" y="216" width="32" height="4.5" rx="1.5" fill="#181a1f" stroke="#424752" stroke-width="0.8" />
+        <rect x="73" y="216" width="8" height="7" rx="1.5" fill="#5b616e" stroke="#9aa1ae" stroke-width="0.8" />
+        <rect x="124" y="216" width="15" height="5" rx="1.2" fill="url(#${p}-port)" />
+        <path d="M 163 216 L 187 216 L 185 221.5 L 165 221.5 Z" fill="url(#${p}-port)" />
+        <rect x="44" y="29" width="172" height="188" rx="16" fill="url(#${p}-body)" stroke="url(#${p}-rim)" stroke-width="1.6" />
+        <rect x="46.5" y="31.5" width="167" height="183" rx="14" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.20" />
+        <polygon class="htx-static-gloss" points="46,42 155,31 214,105 46,155" fill="url(#${p}-sheen)" />
+        <text x="130" y="79" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="19.5" letter-spacing="1.4" fill="#f0f4fa">M-AUDIO</text>
+        <g transform="translate(74, 106)">
+          <rect x="0" y="0" width="21" height="54" rx="10.5" fill="#0d0e11" stroke="#757c8c" stroke-width="1.5" />
+          <rect x="2.4" y="2.4" width="16.2" height="49.2" rx="8.1" fill="#262a33" />
+          <circle cx="10.5" cy="34" r="2.3" fill="#ffffff" opacity="0.95" />
+          <g filter="url(#${p}-led)"><circle cx="10.5" cy="44" r="3.2" fill="#ff7ae5" /><circle cx="10.5" cy="44" r="1.6" fill="#ffffff" /></g>
+          <ellipse cx="7.5" cy="14" rx="2.5" ry="5.5" fill="#ffffff" opacity="0.18" />
+        </g>
+        <g clip-path="url(#${p}-clip)" pointer-events="none">
+          <g class="htx-shine-sweep"><polygon points="20,20 75,20 10,225 -45,225" fill="url(#${p}-sweep)" /></g>
+        </g>
+      </svg>`;
+    }
+
+    function makeWireSvg(p, w, h, vb) {
+      return `<svg viewBox="${vb}" style="width:${w}px;height:${h}px;overflow:visible;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${p}-wp" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#b45309" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#fef08a" /></linearGradient>
+          <linearGradient id="${p}-wn" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#78350f" /><stop offset="50%" stop-color="#b45309" /><stop offset="100%" stop-color="#f59e0b" /></linearGradient>
+        </defs>
+        <path class="htx-wire-pos" d="M 32,56 C 23,38 41,18 33,0" fill="none" stroke="url(#${p}-wp)" stroke-width="2.6" stroke-linecap="round" opacity="0.65" />
+        <path class="htx-wire-neg" d="M 48,56 C 57,38 39,18 47,0" fill="none" stroke="url(#${p}-wn)" stroke-width="2.6" stroke-linecap="round" opacity="0.55" />
+      </svg>`;
+    }
+
+    // --- RENDER BEFORE VS AFTER ---
+    const units = [
+      { title: "Surround Satellite", vb: "0 0 100 130", wide: false, oldFn: () => makeSurroundOld("old-sur"), newFn: () => makeSurroundNew("new-sur") },
+      { title: "Tower Speaker", vb: "0 0 120 280", wide: false, oldFn: () => makeTowerOld("old-twr"), newFn: () => makeTowerNew("new-twr") },
+      { title: "Subwoofer + Port", vb: "0 0 160 260", wide: false, oldFn: () => makeSubwooferOld("old-sub"), newFn: () => makeSubwooferNew("new-sub") },
+      { title: "Center Channel", vb: "0 0 200 100", wide: false, oldFn: () => makeCenterOld("old-cen"), newFn: () => makeCenterNew("new-cen") },
+      { title: "Samsung DVD Receiver", vb: "0 0 920 135", wide: true, oldFn: () => makeSamsungOld("old-sam"), newFn: () => makeSamsungNew("new-sam", "AUX 1") },
+      { title: "M-Audio Bass Traveler", vb: "0 0 260 250", wide: false, oldFn: () => makeMaudioOld("old-mau"), newFn: () => makeMaudioNew("new-mau") }
+    ];
+
+    document.getElementById("panel-compare").innerHTML = units.map(u => `
+      <div class="unit-card">
+        <div class="unit-card-head">
+          <h2>${u.title}</h2>
+          <span class="unit-badge">viewBox ${u.vb}</span>
+        </div>
+        <div class="compare-pair ${u.wide ? 'wide-stack' : ''}">
+          <div class="stage-box ${u.wide ? 'wide-box' : ''}">
+            <span class="stage-tag">Current</span>
+            ${u.oldFn()}
+          </div>
+          <div class="stage-box ${u.wide ? 'wide-box' : ''}">
+            <span class="stage-tag upgraded">Cute Glossy + Shine</span>
+            ${u.newFn()}
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    // --- RENDER FULL 5.1 STAGE ---
+    const stageCols = [
+      { name: "Surround Left", pct: "75%", svg: makeSurroundNew("st-surL", 78, 108), wire: makeWireSvg("st-w1", 72, 52, "0 0 80 56") },
+      { name: "Tower Left", pct: "80%", svg: makeTowerNew("st-twrL", 80, 198), wire: makeWireSvg("st-w2", 72, 46, "0 0 80 56") },
+      { name: "Subwoofer", pct: "100%", svg: makeSubwooferNew("st-sub", 96, 158), wire: makeWireSvg("st-w3", 72, 50, "0 0 80 56") },
+      { name: "Center", pct: "85%", svg: makeCenterNew("st-cen", 136, 78), wire: makeWireSvg("st-w4", 72, 62, "0 0 80 56") },
+      { name: "Tower Right", pct: "80%", svg: makeTowerNew("st-twrR", 80, 198), wire: makeWireSvg("st-w5", 72, 46, "0 0 80 56") },
+      { name: "Surround Right", pct: "75%", svg: makeSurroundNew("st-surR", 78, 108), wire: makeWireSvg("st-w6", 72, 52, "0 0 80 56") }
+    ];
+    document.getElementById("stage51Grid").innerHTML = stageCols.map(c => `
+      <div class="stage-col">
+        ${c.svg}
+        ${c.wire}
+        <div class="mini-fader"><span class="pct">${c.pct}</span>${c.name}</div>
+      </div>
+    `).join("");
+
+    // --- RENDER DUAL RIG ---
+    document.getElementById("dualRigGrid").innerHTML = `
+      <div class="dual-wing">
+        <div class="dual-wing-speakers">
+          ${makeTowerNew("dr-twrL1", 54, 160)}
+          ${makeTowerNew("dr-twrL2", 54, 160)}
+          ${makeSubwooferNew("dr-subL", 74, 122)}
+        </div>
+        ${makeWireSvg("dr-wl", 160, 48, "0 0 80 56")}
+        <div class="mini-fader"><span class="pct">80%</span>Left (L)</div>
+      </div>
+      <div class="dual-center-stack">
+        <div style="align-self:flex-end;margin-right:28px;margin-bottom:-10px;transform:rotate(-14deg);position:relative;z-index:3;">
+          ${makeMaudioNew("dr-mau", 80, 76)}
+        </div>
+        <div style="width:100%;position:relative;z-index:2;">${makeSamsungNew("dr-sam1", "AUX 1")}</div>
+        <div style="width:100%;margin-top:-6px;position:relative;z-index:1;">${makeSamsungNew("dr-sam2", "AUX 2")}</div>
+        <div style="margin-top:8px;font-size:12px;color:#9ca3af;font-family:monospace;">M-AUDIO SPLITTER • DUAL SAMSUNG</div>
+      </div>
+      <div class="dual-wing">
+        <div class="dual-wing-speakers">
+          ${makeSubwooferNew("dr-subR", 74, 122)}
+          ${makeTowerNew("dr-twrR1", 54, 160)}
+          ${makeTowerNew("dr-twrR2", 54, 160)}
+        </div>
+        ${makeWireSvg("dr-wr", 160, 48, "0 0 80 56")}
+        <div class="mini-fader"><span class="pct">80%</span>Right (R)</div>
+      </div>
+    `;
+
+    // --- INTERACTIVE TOGGLES ---
+    const root = document.getElementById("appRoot");
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.tab;
+        document.getElementById("panel-compare").classList.toggle("hidden", t !== "compare");
+        document.getElementById("panel-stage51").classList.toggle("hidden", t !== "stage51");
+        document.getElementById("panel-dualrig").classList.toggle("hidden", t !== "dualrig");
+      });
+    });
+
+    document.querySelectorAll("[data-shine]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-shine]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        root.classList.remove("shine-static", "shine-off");
+        if (btn.dataset.shine === "static") root.classList.add("shine-static");
+        if (btn.dataset.shine === "off") root.classList.add("shine-off");
+      });
+    });
+
+    document.querySelectorAll("[data-theme]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-theme]").forEach(b => b.classList.remove("active", "active-cyan"));
+        if (btn.dataset.theme === "cyan") {
+          btn.classList.add("active-cyan");
+          root.classList.add("theme-cyan");
+        } else {
+          btn.classList.add("active");
+          root.classList.remove("theme-cyan");
+        }
+      });
+    });
+
+    let pulseOn = true;
+    const pulseBtn = document.getElementById("btnPulseToggle");
+    pulseBtn.addEventListener("click", () => {
+      pulseOn = !pulseOn;
+      pulseBtn.textContent = pulseOn ? "Live Bass Pulse: ON" : "Live Bass Pulse: OFF";
+      pulseBtn.classList.toggle("active-pulse", pulseOn);
+      if (!pulseOn) {
+        document.querySelectorAll(".anim-cone").forEach(el => el.style.transform = "scale(1)");
+        document.querySelectorAll(".anim-neon").forEach(el => { el.setAttribute("stroke-width", "1.6"); el.setAttribute("opacity", "0.45"); });
+        document.querySelectorAll(".anim-ripples").forEach(el => el.style.opacity = "0.35");
+      }
+    });
+
+    function animateDemo(ts) {
+      if (pulseOn) {
+        const beat = Math.pow((Math.sin(ts * 0.0065) + 1) * 0.5, 2.2);
+        const micro = (Math.sin(ts * 0.022) + 1) * 0.5;
+        const energy = Math.min(1, beat * 0.8 + micro * 0.2);
+        const scale = 1 + energy * 0.085;
+        document.querySelectorAll(".anim-cone").forEach(el => {
+          el.style.transform = `scale(${scale.toFixed(4)})`;
+        });
+        document.querySelectorAll(".anim-neon").forEach(el => {
+          el.setAttribute("stroke-width", (1.2 + energy * 2.4).toFixed(2));
+          el.setAttribute("opacity", (0.25 + energy * 0.72).toFixed(2));
+        });
+        document.querySelectorAll(".anim-ripples").forEach(el => {
+          el.style.opacity = (0.15 + energy * 0.85).toFixed(2);
+          el.style.transform = `translateY(${(energy * 3.5).toFixed(2)}px)`;
+        });
+      }
+      requestAnimationFrame(animateDemo);
+    }
+    requestAnimationFrame(animateDemo);
+  </script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import urllib.request
 import urllib.error
 import ssl
 
-CURRENT_VERSION = "2.0.0"
+CURRENT_VERSION = "5.0.0"
 GITHUB_REPO = "ChamathSadaru/HomeTheaterX-V2"
 
 class UpdateManager:

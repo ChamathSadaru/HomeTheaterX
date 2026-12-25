@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 250">
+  <defs>
+    <style>
+      .shine-sweep {
+        animation: mau-shine 4.9s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+      }
+      @keyframes mau-shine {
+        0%, 56% { transform: translateX(-200px); opacity: 0; }
+        66% { opacity: 0.95; }
+        90% { opacity: 0.85; }
+        100% { transform: translateX(240px); opacity: 0; }
+      }
+    </style>
+
+    <linearGradient id="mau-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#353a46" />
+      <stop offset="32%" stop-color="#191c23" />
+      <stop offset="72%" stop-color="#0e1014" />
+      <stop offset="100%" stop-color="#252932" />
+    </linearGradient>
+
+    <linearGradient id="mau-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="35%" stop-color="#6b7280" />
+      <stop offset="100%" stop-color="#2c313b" />
+    </linearGradient>
+
+    <linearGradient id="mau-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+    </linearGradient>
+
+    <linearGradient id="mau-wheel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14161a" />
+      <stop offset="30%" stop-color="#484f5e" />
+      <stop offset="70%" stop-color="#1d2027" />
+      <stop offset="100%" stop-color="#0d0e11" />
+    </linearGradient>
+
+    <linearGradient id="mau-port" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#767d8a" />
+      <stop offset="50%" stop-color="#dce1eb" />
+      <stop offset="100%" stop-color="#606673" />
+    </linearGradient>
+
+    <linearGradient id="mau-sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="mau-led-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="mau-body-clip">
+      <rect x="44" y="29" width="172" height="188" rx="16" />
+    </clipPath>
+  </defs>
+
+  <!-- Top Wheel & Dual Headphone Outputs -->
+  <g>
+    <rect x="62" y="18" width="24" height="14" rx="3" fill="url(#mau-wheel)" stroke="#4c5260" stroke-width="1" />
+    <g stroke="#090a0c" stroke-width="1.3">
+      <line x1="66" y1="19" x2="66" y2="30" />
+      <line x1="70" y1="19" x2="70" y2="30" />
+      <line x1="74" y1="19" x2="74" y2="30" />
+      <line x1="78" y1="19" x2="78" y2="30" />
+      <line x1="82" y1="19" x2="82" y2="30" />
+    </g>
+    <rect x="122" y="25" width="15" height="5" rx="1.2" fill="url(#mau-port)" />
+    <rect x="125" y="24" width="9" height="1.8" fill="#090a0c" />
+    <rect x="163" y="25" width="15" height="5" rx="1.2" fill="url(#mau-port)" />
+    <rect x="166" y="24" width="9" height="1.8" fill="#090a0c" />
+  </g>
+
+  <!-- Bottom Boost Switch, Input & USB -->
+  <g>
+    <rect x="61" y="216" width="32" height="4.5" rx="1.5" fill="#181a1f" stroke="#424752" stroke-width="0.8" />
+    <rect x="73" y="216" width="8" height="7" rx="1.5" fill="#5b616e" stroke="#9aa1ae" stroke-width="0.8" />
+    <rect x="124" y="216" width="15" height="5" rx="1.2" fill="url(#mau-port)" />
+    <rect x="127" y="220.5" width="9" height="1.8" fill="#090a0c" />
+    <path d="M 163 216 L 187 216 L 185 221.5 L 165 221.5 Z" fill="url(#mau-port)" />
+    <rect x="167" y="217.5" width="16" height="2.2" rx="0.5" fill="#0b0c0e" />
+  </g>
+
+  <!-- Main Brushed Gloss Body -->
+  <g>
+    <rect x="44" y="29" width="172" height="188" rx="16" fill="url(#mau-body)" stroke="url(#mau-rim)" stroke-width="1.6" />
+    <rect x="46.5" y="31.5" width="167" height="183" rx="14" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.20" />
+    <polygon points="46,42 155,31 214,105 46,155" fill="url(#mau-sheen)" />
+
+    <g fill="#e2e7f0" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="6" text-anchor="middle" letter-spacing="0.4">
+      <text x="74" y="45">OFF/</text>
+      <text x="74" y="51.5">VOLUME</text>
+    </g>
+
+    <g fill="#e2e7f0" stroke="#e2e7f0">
+      <g transform="translate(129.5, 44.5)" fill="none" stroke-width="1.1">
+        <path d="M -3.4 1 A 3.4 3.4 0 0 1 3.4 1" />
+        <rect x="-4.4" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#e2e7f0" />
+        <rect x="2.7" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#e2e7f0" />
+      </g>
+      <g transform="translate(170.5, 44.5)" fill="none" stroke-width="1.1">
+        <path d="M -3.4 1 A 3.4 3.4 0 0 1 3.4 1" />
+        <rect x="-4.4" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#e2e7f0" />
+        <rect x="2.7" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#e2e7f0" />
+      </g>
+    </g>
+
+    <text x="130" y="79" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="19.5" letter-spacing="1.4" fill="#f0f4fa">M-AUDIO</text>
+
+    <!-- Cute Glossy LED Lens Pill -->
+    <g transform="translate(74, 106)">
+      <rect x="0" y="0" width="21" height="54" rx="10.5" fill="#0d0e11" stroke="#757c8c" stroke-width="1.5" />
+      <rect x="2.4" y="2.4" width="16.2" height="49.2" rx="8.1" fill="#262a33" />
+      <circle cx="10.5" cy="34" r="2.3" fill="#ffffff" opacity="0.95" />
+      <g filter="url(#mau-led-glow)">
+        <circle cx="10.5" cy="44" r="3.2" fill="#ff7ae5" />
+        <circle cx="10.5" cy="44" r="1.6" fill="#ffffff" />
+      </g>
+      <!-- Jewel Glint on LED Lens -->
+      <ellipse cx="7.5" cy="14" rx="2.5" ry="5.5" fill="#ffffff" opacity="0.18" />
+    </g>
+
+    <g fill="#e2e7f0" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" text-anchor="middle">
+      <text x="77" y="196" font-size="6.2" letter-spacing="0.5">BOOST</text>
+      <text x="58.5" y="204.5" font-size="5.3">FLAT</text>
+      <circle cx="68.8" cy="202.8" r="0.9" fill="#e2e7f0" />
+      <text x="77" y="204.5" font-size="5.6">M</text>
+      <circle cx="85.2" cy="202.8" r="0.9" fill="#e2e7f0" />
+      <text x="92.5" y="204.5" font-size="5.6">H</text>
+    </g>
+    <text x="131.5" y="200" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="6.2" letter-spacing="0.5" fill="#e2e7f0">INPUT</text>
+
+    <!-- Clipped Animated Shine Sweep -->
+    <g clip-path="url(#mau-body-clip)" pointer-events="none">
+      <g class="shine-sweep">
+        <polygon points="20,20 75,20 10,225 -45,225" fill="url(#mau-sweep-grad)" />
+      </g>
+    </g>
+  </g>
+</svg>

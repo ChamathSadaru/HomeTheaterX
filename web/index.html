@@ -145,29 +145,38 @@
         }
 
         /* Ice Cyan Volume Percent & Sliders */
-        body.glass-mode-active [id^="val-"] {
+        body.glass-mode-active [id^="val-"],
+        body.glass-mode-active [id^="dual-val-"] {
             color: #38bdf8 !important;
         }
-        body.glass-mode-active [id^="track-"] {
+        body.glass-mode-active [id^="track-"],
+        body.glass-mode-active [id^="dual-track-"] {
             background: linear-gradient(to right, #0284c7, #38bdf8) !important;
             box-shadow: 0 0 8px rgba(56, 189, 248, 0.5) !important;
         }
-        body.glass-mode-active [id^="thumb-"] {
+        body.glass-mode-active [id^="thumb-"],
+        body.glass-mode-active [id^="dual-thumb-"] {
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.85), 0 0 4px #ffffff !important;
         }
 
         /* Ice Cyan Speaker Cone Outlines, Fills, Neon Rings & Air Ripples */
         body.glass-mode-active [id^="cone-"] circle,
         body.glass-mode-active [id^="cone-"] path,
+        body.glass-mode-active [id^="dual-cone-"] circle,
+        body.glass-mode-active [id^="dual-cone-"] path,
         body.glass-mode-active #subwoofer-neon-ring,
-        body.glass-mode-active #subwoofer-air-ripples path {
+        body.glass-mode-active [id^="dual-sub-neon-"],
+        body.glass-mode-active #subwoofer-air-ripples path,
+        body.glass-mode-active .dual-air-ripple {
             stroke: #38bdf8 !important;
         }
         body.glass-mode-active #cone-center circle:last-child,
         body.glass-mode-active #cone-towerL circle:nth-child(2),
         body.glass-mode-active #cone-towerL circle:nth-child(4),
         body.glass-mode-active #cone-towerR circle:nth-child(2),
-        body.glass-mode-active #cone-towerR circle:nth-child(4) {
+        body.glass-mode-active #cone-towerR circle:nth-child(4),
+        body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(2),
+        body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(4) {
             fill: #38bdf8 !important;
             filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8)) !important;
         }
@@ -175,7 +184,9 @@
         body.glass-mode-active #cone-towerL circle:nth-child(1),
         body.glass-mode-active #cone-towerL circle:nth-child(3),
         body.glass-mode-active #cone-towerR circle:nth-child(1),
-        body.glass-mode-active #cone-towerR circle:nth-child(3) {
+        body.glass-mode-active #cone-towerR circle:nth-child(3),
+        body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(1),
+        body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(3) {
             stroke: rgba(56, 189, 248, 0.6) !important;
         }
 
@@ -206,10 +217,57 @@
             backdrop-filter: blur(12px) !important;
         }
 
-        body.glass-mode-active #player-card > div:last-child {
+        body.glass-mode-active #player-controls-wrap {
             background: rgba(255, 255, 255, 0.08) !important;
             border: 1px solid rgba(255, 255, 255, 0.18) !important;
             backdrop-filter: blur(12px) !important;
+        }
+
+        /* Slideable Player / Analog Meters Carousel */
+        #player-card {
+            padding: 0 !important;
+            touch-action: pan-y;
+        }
+        #player-carousel-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        #player-carousel-track.is-dragging {
+            transition: none !important;
+            cursor: grabbing !important;
+        }
+        .player-slide-dot {
+            width: 6px;
+            height: 4px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        .player-slide-dot:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .player-slide-dot.is-active {
+            width: 16px;
+            background: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+        }
+        body.glass-mode-active .player-slide-dot.is-active {
+            background: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+        }
+        .player-slide-arrow {
+            opacity: 0;
+            transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        #player-card:hover .player-slide-arrow,
+        .player-slide-arrow:focus-visible {
+            opacity: 1;
         }
 
         body.glass-mode-active #scope-card > div:nth-child(2) {
@@ -268,6 +326,7 @@
         /* Glass Stage Top-Right Circular & Action Buttons */
         body.glass-mode-active .preset-filter-btn,
         body.glass-mode-active #eightd-btn,
+        body.glass-mode-active #maudio-mode-btn,
         body.glass-mode-active #ddl-btn,
         body.glass-mode-active #test-btn,
         body.glass-mode-active #reset-btn {
@@ -279,6 +338,7 @@
         }
         body.glass-mode-active .preset-filter-btn:hover,
         body.glass-mode-active #eightd-btn:hover,
+        body.glass-mode-active #maudio-mode-btn:hover,
         body.glass-mode-active #ddl-btn:hover,
         body.glass-mode-active #test-btn:hover,
         body.glass-mode-active #reset-btn:hover {
@@ -353,41 +413,212 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 32px rgba(0, 0, 0, 0.5) !important;
         }
 
-        /* 720p & Compact Screen Responsive Adaptations */
-        @media (max-height: 780px), (max-width: 1280px) {
+        /* 720p & Short Viewport Responsive Adaptations (keeps >760px layout untouched) */
+        @media (max-height: 760px) {
+            body > div.relative {
+                padding: 10px 18px !important;
+                gap: 8px !important;
+            }
+            /* Header Row */
+            body > div.relative > div:first-child {
+                padding-bottom: 8px !important;
+                gap: 8px !important;
+            }
+            #app-header-logo-box {
+                padding: 4px !important;
+            }
+            #app-header-logo-box img {
+                width: 20px !important;
+                height: 20px !important;
+            }
+            body > div.relative > div:first-child h2 {
+                font-size: 1.05rem !important;
+            }
+            #win-screen-btn,
+            #win-fullscreen-btn,
+            #win-min-btn,
+            #win-close-btn {
+                height: 32px !important;
+                width: 32px !important;
+            }
+            /* Navigation Tab Bar */
+            body > div.relative > div:nth-child(2) {
+                padding-bottom: 6px !important;
+                margin-bottom: 0 !important;
+                gap: 8px !important;
+            }
+            body > div.relative > div:nth-child(2) > button {
+                padding: 6px 14px !important;
+                font-size: 11px !important;
+            }
+            /* Main Stage & Sub-Views Container */
+            #page-studio {
+                gap: 8px !important;
+                max-width: 1152px !important;
+            }
+            #view-mixer,
+            #view-room-cal,
+            #view-scopes,
+            #view-receiver,
+            #view-settings {
+                max-width: 1152px !important;
+            }
+            /* Surround Mixer Stage */
             .speaker-deck-stage {
-                padding-top: 3.25rem !important;
-                padding-bottom: 1rem !important;
-                min-height: 320px !important;
-                margin-bottom: 0.25rem !important;
+                padding: 48px 20px 12px 20px !important;
+                min-height: 0 !important;
+                margin-bottom: 0 !important;
             }
-            .speaker-wrapper-deck svg {
-                max-height: 185px !important;
+            .speaker-deck-stage > div.absolute.top-6.left-6 {
+                top: 16px !important;
+                left: 18px !important;
             }
-            .fader-card {
-                padding: 0.3rem 0.5rem !important;
-                gap: 0.25rem !important;
+            .speaker-deck-stage > div.absolute.top-4.right-4 {
+                top: 10px !important;
+                right: 14px !important;
+                gap: 6px !important;
             }
-            .fader-card input[type="range"] {
-                height: 4px !important;
+            .speaker-deck-stage > div.absolute.top-4.right-4 > button {
+                height: 34px !important;
             }
-            #scope-card, #player-card {
-                padding: 0.6rem 0.85rem !important;
-                height: 102px !important;
+            .speaker-deck-stage > div.absolute.top-4.right-4 > button:not(#ddl-btn) {
+                width: 34px !important;
             }
-            #scope-canvas {
+            #ddl-btn {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+            #stage-watermark-wrap {
+                top: 48px !important;
+                bottom: 235px !important;
+            }
+            #stage-watermark-text {
+                font-size: 76px !important;
+            }
+            #speakers-grid {
+                max-width: 1100px !important;
+                column-gap: 16px !important;
+                row-gap: 0 !important;
+            }
+            #speaker-wrapper-towerL,
+            #speaker-wrapper-towerR {
+                width: 72px !important;
+                height: 180px !important;
+            }
+            #speaker-wrapper-subwoofer {
+                width: 88px !important;
+                height: 146px !important;
+            }
+            #speaker-wrapper-surroundL,
+            #speaker-wrapper-surroundR {
+                width: 72px !important;
+                height: 100px !important;
+            }
+            #speaker-wrapper-center {
+                width: 124px !important;
                 height: 72px !important;
             }
-            #player-art-wrap {
-                width: 3.85rem !important;
-                height: 3.85rem !important;
+            #speakers-grid .speaker-wires-zone {
+                height: 62px !important;
             }
-            #page-studio {
-                gap: 0.5rem !important;
+            .fader-card {
+                padding: 5px 12px 7px !important;
+                gap: 4px !important;
+                max-width: 165px !important;
+            }
+            .fader-channel-name {
+                font-size: 9.5px !important;
+            }
+            /* M-Audio Dual Rig compact fit */
+            #maudio-dual-stage {
+                max-width: 1100px !important;
+            }
+            #dual-wrapper-towerL1,
+            #dual-wrapper-towerL2,
+            #dual-wrapper-towerR1,
+            #dual-wrapper-towerR2 {
+                width: 50px !important;
+                height: 150px !important;
+            }
+            #dual-wrapper-subL,
+            #dual-wrapper-subR {
+                width: 68px !important;
+                height: 114px !important;
+            }
+            /* Diagnostic Scope & Mini Player Row */
+            .speaker-deck-stage > div.grid.grid-cols-1.md\:grid-cols-2 {
+                max-width: 1100px !important;
+                margin-top: 12px !important;
+                gap: 14px !important;
+            }
+            #scope-card {
+                padding: 10px 14px !important;
+                height: 106px !important;
+            }
+            #player-card {
+                padding: 0 !important;
+                height: 106px !important;
+            }
+            #player-slide-media {
+                padding: 10px 16px !important;
+            }
+            #player-slide-meters {
+                padding: 4px 18px !important;
+            }
+            #scope-canvas {
+                height: 100% !important;
+            }
+            #player-art-wrap {
+                width: 66px !important;
+                height: 66px !important;
+            }
+            #player-record {
+                width: 52px !important;
+                height: 52px !important;
+            }
+            /* Presets Bar */
+            .speaker-deck-stage > div.max-w-4xl {
+                max-width: 980px !important;
+                margin-top: 10px !important;
+                padding: 8px 12px !important;
             }
             .preset-btn {
-                padding: 0.35rem 0.65rem !important;
-                font-size: 9px !important;
+                padding: 6px 13px !important;
+                font-size: 9.5px !important;
+            }
+            /* Developer Signature */
+            .speaker-deck-stage > div:last-child {
+                margin-top: 8px !important;
+                margin-bottom: 0 !important;
+            }
+            /* Sub-Views compact padding */
+            #view-room-cal {
+                padding: 14px 18px !important;
+                gap: 16px !important;
+            }
+            #view-room-cal > div:first-of-type {
+                padding: 16px !important;
+                gap: 10px !important;
+            }
+            #view-scopes {
+                gap: 10px !important;
+            }
+            #view-scopes > div:first-child {
+                padding: 10px 16px !important;
+            }
+            #view-scopes .h-24 {
+                height: 82px !important;
+            }
+            #view-receiver > #receiver-console-deck {
+                padding: 16px !important;
+                gap: 12px !important;
+            }
+            #view-settings {
+                padding: 14px !important;
+                gap: 10px !important;
+            }
+            #view-settings > div {
+                padding: 10px 16px !important;
             }
         }
 
@@ -579,6 +810,12 @@
                                 class="fa-solid fa-circle-notch fa-spin text-xs hidden text-amber-500"></i>
                             <span id="eightd-text"
                                 class="text-[10px] font-black font-mono tracking-tighter leading-none select-none">8D</span>
+                        </button>
+                        <button id="maudio-mode-btn"
+                            class="w-10 h-10 rounded-full bg-zinc-950 hover:bg-zinc-900 border border-zinc-850 text-zinc-400 hover:text-amber-500 flex items-center justify-center shadow-lg transition-all cursor-pointer"
+                            title="M-Audio Dual Home Theater Rig Layout (Stereo 2.0 Mode)">
+                            <span id="maudio-mode-text"
+                                class="text-[11px] font-black font-mono tracking-tighter leading-none select-none">M</span>
                         </button>
                         <button id="ddl-btn"
                             class="px-4 h-10 rounded-full bg-zinc-950 hover:bg-zinc-900 border border-zinc-850 text-zinc-400 hover:text-amber-500 flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
@@ -1453,6 +1690,680 @@
 
                     </div>
 
+                    <!-- M-Audio Dual Home Theater Rig Stage (Stereo 2.0 Mode, toggled by 'M' button) -->
+                    <div id="maudio-dual-stage"
+                        class="hidden relative z-10 w-full max-w-5xl mx-auto flex-col items-center transition-all duration-300">
+
+                        <!-- Shared Non-Hidden SVG Definitions for Dual-Rig Hardware -->
+                        <svg width="0" height="0" class="absolute pointer-events-none opacity-0 overflow-hidden" aria-hidden="true">
+                            <defs>
+                                <pattern id="htx-dual-mesh" width="4" height="4" patternUnits="userSpaceOnUse">
+                                    <circle cx="2" cy="2" r="1" fill="#3f3f46" />
+                                </pattern>
+                                <pattern id="htx-dual-sub-mesh" width="4" height="4" patternUnits="userSpaceOnUse">
+                                    <circle cx="2" cy="2" r="1.1" fill="#3f3f46" />
+                                    <circle cx="2" cy="2" r="0.6" fill="#18181b" />
+                                </pattern>
+                                <filter id="htx-dual-audio-glow" x="-25%" y="-25%" width="150%" height="150%">
+                                    <feGaussianBlur stdDeviation="5.2" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <filter id="htx-dual-wire-glow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="2.0" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <linearGradient id="htx-dual-glass-spec" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
+                                    <stop offset="15%" stop-color="rgba(255,255,255,0.6)" />
+                                    <stop offset="30%" stop-color="rgba(255,255,255,0.1)" />
+                                    <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sub-cab" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#25252b" />
+                                    <stop offset="10%" stop-color="#0b0b0e" />
+                                    <stop offset="50%" stop-color="#040405" />
+                                    <stop offset="85%" stop-color="#0a0a0d" />
+                                    <stop offset="100%" stop-color="#1e1e24" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sub-bezel" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#4b4b52" />
+                                    <stop offset="50%" stop-color="#222227" />
+                                    <stop offset="100%" stop-color="#121215" />
+                                </linearGradient>
+                                <radialGradient id="htx-dual-mesh-shade" cx="45%" cy="45%" r="55%">
+                                    <stop offset="0%" stop-color="transparent" />
+                                    <stop offset="80%" stop-color="rgba(0, 0, 0, 0.4)" />
+                                    <stop offset="100%" stop-color="rgba(0, 0, 0, 0.85)" />
+                                </radialGradient>
+                                <radialGradient id="htx-dual-funnel" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#010102" />
+                                    <stop offset="40%" stop-color="#08080a" />
+                                    <stop offset="65%" stop-color="#15151c" />
+                                    <stop offset="80%" stop-color="#292933" />
+                                    <stop offset="90%" stop-color="#3c3c4a" />
+                                    <stop offset="96%" stop-color="#121216" />
+                                    <stop offset="100%" stop-color="#060608" />
+                                </radialGradient>
+                                <linearGradient id="htx-dual-cab-hi" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+                                    <stop offset="3%" stop-color="#ffffff" stop-opacity="0" />
+                                    <stop offset="97%" stop-color="#ffffff" stop-opacity="0" />
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-wire-pos" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#b45309" />
+                                    <stop offset="50%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#fef08a" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-wire-neg" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#78350f" />
+                                    <stop offset="50%" stop-color="#b45309" />
+                                    <stop offset="100%" stop-color="#f59e0b" />
+                                </linearGradient>
+
+                                <!-- Samsung Player Faceplate Gradients -->
+                                <linearGradient id="htx-dual-sam-gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#2c3037" />
+                                    <stop offset="14%" stop-color="#121417" />
+                                    <stop offset="46%" stop-color="#060709" />
+                                    <stop offset="52%" stop-color="#282c34" />
+                                    <stop offset="58%" stop-color="#090a0d" />
+                                    <stop offset="92%" stop-color="#131519" />
+                                    <stop offset="100%" stop-color="#22252c" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sam-slot" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#525864" />
+                                    <stop offset="25%" stop-color="#8b92a0" />
+                                    <stop offset="55%" stop-color="#606673" />
+                                    <stop offset="85%" stop-color="#9aa1af" />
+                                    <stop offset="100%" stop-color="#4e545f" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sam-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09" />
+                                    <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sam-matte" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#1f2127" />
+                                    <stop offset="35%" stop-color="#15171c" />
+                                    <stop offset="100%" stop-color="#0d0e11" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sam-curved" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#07080a" />
+                                    <stop offset="24%" stop-color="#353b46" />
+                                    <stop offset="38%" stop-color="#13161b" />
+                                    <stop offset="84%" stop-color="#07080a" />
+                                    <stop offset="100%" stop-color="#1c1f25" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-sam-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#9ca3af" />
+                                    <stop offset="50%" stop-color="#3a3f47" />
+                                    <stop offset="100%" stop-color="#b4bac5" />
+                                </linearGradient>
+                                <filter id="htx-dual-vfd-glow" x="-25%" y="-25%" width="150%" height="150%">
+                                    <feGaussianBlur stdDeviation="1.4" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <filter id="htx-dual-unit-shadow" x="-5%" y="-12%" width="110%" height="135%">
+                                    <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.65" />
+                                </filter>
+
+                                <!-- M-Audio Bass Traveler Gradients -->
+                                <linearGradient id="htx-dual-maudio-body" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2c3038" />
+                                    <stop offset="35%" stop-color="#17191e" />
+                                    <stop offset="75%" stop-color="#0e1013" />
+                                    <stop offset="100%" stop-color="#1f2329" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-maudio-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" />
+                                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.015" />
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-maudio-wheel" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#111215" />
+                                    <stop offset="30%" stop-color="#3b404b" />
+                                    <stop offset="70%" stop-color="#1a1c21" />
+                                    <stop offset="100%" stop-color="#0b0c0e" />
+                                </linearGradient>
+                                <linearGradient id="htx-dual-maudio-port" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#6b717c" />
+                                    <stop offset="50%" stop-color="#c3c9d3" />
+                                    <stop offset="100%" stop-color="#585d66" />
+                                </linearGradient>
+                                <filter id="htx-dual-led-glow" x="-60%" y="-60%" width="220%" height="220%">
+                                    <feGaussianBlur stdDeviation="2.0" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                        </svg>
+
+                        <!-- 3-Column Dual Rig Layout: [Tower L1, Tower L2, Sub L] | [2 Samsung Players + Tilted M-Audio] | [Sub R, Tower R1, Tower R2] -->
+                        <div class="w-full flex flex-col lg:flex-row items-center lg:items-end justify-between gap-5 lg:gap-4 px-1">
+
+                            <!-- LEFT WING: Tower L1 + Tower L2 + Sub L -> Left (L) Fader -->
+                            <div class="flex flex-col items-center justify-end gap-0 text-center group relative flex-shrink-0">
+                                <div class="flex items-end justify-center gap-2">
+                                    <!-- Tower L1 -->
+                                    <div id="dual-wrapper-towerL1"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 54px; height: 164px;" title="Left Wing — Tower 1">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-towerL1" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 120 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#09090b" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="#141418" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" />
+                                            <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#htx-dual-glass-spec)" opacity="0.65" />
+                                            <rect x="30" y="15" width="60" height="230" rx="4" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+                                            <rect x="33" y="18" width="54" height="105" rx="2" fill="url(#htx-dual-mesh)" stroke="#52525b" stroke-width="1.4" />
+                                            <g id="dual-cone-towerL1" style="transform-origin: 60px 65px;">
+                                                <circle cx="60" cy="45" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="45" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                                <circle cx="60" cy="85" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="85" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                            </g>
+                                            <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
+                                        </svg>
+                                    </div>
+
+                                    <!-- Tower L2 -->
+                                    <div id="dual-wrapper-towerL2"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 54px; height: 164px;" title="Left Wing — Tower 2">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-towerL2" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 120 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#09090b" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="#141418" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" />
+                                            <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#htx-dual-glass-spec)" opacity="0.65" />
+                                            <rect x="30" y="15" width="60" height="230" rx="4" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+                                            <rect x="33" y="18" width="54" height="105" rx="2" fill="url(#htx-dual-mesh)" stroke="#52525b" stroke-width="1.4" />
+                                            <g id="dual-cone-towerL2" style="transform-origin: 60px 65px;">
+                                                <circle cx="60" cy="45" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="45" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                                <circle cx="60" cy="85" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="85" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                            </g>
+                                            <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
+                                        </svg>
+                                    </div>
+
+                                    <!-- Sub L -->
+                                    <div id="dual-wrapper-subL"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 74px; height: 124px;" title="Left Wing — Subwoofer">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-subL" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 160 260" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="20" y="10" width="120" height="240" rx="6" fill="url(#htx-dual-sub-cab)" stroke="#52525b" stroke-width="2" />
+                                            <rect x="21" y="11" width="118" height="238" rx="5" fill="none" stroke="url(#htx-dual-cab-hi)" stroke-width="1.5" />
+                                            <line x1="24" y1="12" x2="136" y2="12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1" />
+                                            <g id="dual-cone-subL" style="transform-origin: 80px 72px;">
+                                                <circle cx="80" cy="72" r="52" fill="url(#htx-dual-sub-bezel)" stroke="#52525b" stroke-width="2" />
+                                                <circle cx="80" cy="72" r="50.5" fill="#050507" />
+                                                <circle cx="80" cy="72" r="50" fill="url(#htx-dual-sub-mesh)" />
+                                                <circle cx="80" cy="72" r="50" fill="url(#htx-dual-mesh-shade)" />
+                                                <circle id="dual-sub-neon-L" cx="80" cy="72" r="51" fill="none" stroke="#f59e0b" stroke-width="0" filter="url(#htx-dual-audio-glow)" opacity="0" />
+                                            </g>
+                                            <circle cx="80" cy="192" r="42" fill="url(#htx-dual-funnel)" stroke="#52525b" stroke-width="2" />
+                                            <circle cx="80" cy="192" r="20" fill="#020204" stroke="#52525b" stroke-width="1" />
+                                            <g>
+                                                <path id="dual-ripple-L1" class="dual-air-ripple" d="M 62,204 Q 80,215 98,204" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" opacity="0" />
+                                                <path id="dual-ripple-L2" class="dual-air-ripple" d="M 52,212 Q 80,227 108,212" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0" />
+                                            </g>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- Branching 3-Cabinet Hi-Fi Cables into Left (L) Fader -->
+                                <div class="dual-wires-zone relative w-[198px] h-14 -mt-2 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                    <svg viewBox="0 0 210 56" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="96" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                        <rect x="108" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                        <circle cx="99" cy="51" r="1.4" fill="#ef4444" />
+                                        <circle cx="111" cy="51" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+                                        <path d="M 99,52 C 88,30 34,26 28,2" fill="none" stroke="url(#htx-dual-wire-pos)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                        <path d="M 105,52 C 102,32 90,22 89,2" fill="none" stroke="url(#htx-dual-wire-neg)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                        <path d="M 111,52 C 122,30 162,26 168,2" fill="none" stroke="url(#htx-dual-wire-pos)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                    </svg>
+                                </div>
+
+                                <!-- Left (L) Primary Stereo Fader Card -->
+                                <div class="fader-card relative z-10 w-[166px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 pt-1.5 pb-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                    <div class="flex items-center justify-between font-mono w-full px-0.5">
+                                        <button id="dual-mute-L"
+                                            class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
+                                            title="Mute Left Channel">
+                                            <i id="dual-mute-icon-L" class="fa-solid fa-volume-high text-[8px]"></i>
+                                        </button>
+                                        <span id="dual-val-L" class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">80%</span>
+                                    </div>
+                                    <div class="relative w-full h-4 flex items-center">
+                                        <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
+                                        <div id="dual-track-L" class="absolute left-0 h-[5px] bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width: 80%"></div>
+                                        <div id="dual-thumb-L" class="absolute w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.7)] pointer-events-none -translate-x-1/2" style="left: 80%"></div>
+                                        <input type="range" min="0" max="100" value="80" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="dual-slider-L">
+                                    </div>
+                                    <span class="fader-channel-name">Left (L)</span>
+                                </div>
+                            </div>
+
+                            <!-- CENTER HARDWARE STACK: Tilted M-Audio Resting on 2 Stacked Samsung Receivers -->
+                            <div class="w-full max-w-[330px] flex flex-col items-center justify-end pb-1 select-none relative flex-shrink-0">
+
+                                <!-- M-Audio Bass Traveler Resting on Top of Upper Samsung Player (Tilted to One Side) -->
+                                <div class="relative w-full flex justify-end pr-8 -mb-3 z-20 pointer-events-none">
+                                    <!-- Dual Splitter Cables Routing from M-Audio Jacks Behind Players -->
+                                    <svg viewBox="0 0 180 90" class="absolute right-0 -bottom-14 w-44 h-24 overflow-visible -z-10 opacity-75" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M 96,18 C 122,4 148,26 142,88" fill="none" stroke="url(#htx-dual-wire-pos)" stroke-width="2" stroke-linecap="round" />
+                                        <path d="M 108,22 C 138,14 160,38 152,96" fill="none" stroke="url(#htx-dual-wire-neg)" stroke-width="2" stroke-linecap="round" />
+                                    </svg>
+                                    <!-- Contact Shadow on Upper Samsung Player Roof -->
+                                    <div class="absolute bottom-1 right-9 w-20 h-3 rounded-full bg-black/80 blur-[4px]"></div>
+                                    <!-- Tilted M-Audio Unit -->
+                                    <div class="w-[82px] h-[78px] origin-bottom-right" style="transform: rotate(-14deg) translateY(5px);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 250" class="w-full h-full drop-shadow-[0_8px_14px_rgba(0,0,0,0.85)]">
+                                            <!-- Top Wheel & Headphone Outputs -->
+                                            <g>
+                                                <rect x="62" y="18" width="24" height="14" rx="2.5" fill="url(#htx-dual-maudio-wheel)" stroke="#3e434d" stroke-width="1" />
+                                                <g stroke="#090a0c" stroke-width="1.3">
+                                                    <line x1="66" y1="19" x2="66" y2="30" />
+                                                    <line x1="70" y1="19" x2="70" y2="30" />
+                                                    <line x1="74" y1="19" x2="74" y2="30" />
+                                                    <line x1="78" y1="19" x2="78" y2="30" />
+                                                    <line x1="82" y1="19" x2="82" y2="30" />
+                                                </g>
+                                                <rect x="122" y="25" width="15" height="5" rx="1" fill="url(#htx-dual-maudio-port)" />
+                                                <rect x="125" y="24" width="9" height="1.8" fill="#090a0c" />
+                                                <rect x="163" y="25" width="15" height="5" rx="1" fill="url(#htx-dual-maudio-port)" />
+                                                <rect x="166" y="24" width="9" height="1.8" fill="#090a0c" />
+                                            </g>
+                                            <!-- Bottom Boost Switch, Input & USB -->
+                                            <g>
+                                                <rect x="61" y="216" width="32" height="4.5" rx="1.5" fill="#181a1f" stroke="#363a42" stroke-width="0.8" />
+                                                <rect x="73" y="216" width="8" height="7" rx="1.5" fill="#4b505a" stroke="#858b96" stroke-width="0.8" />
+                                                <rect x="124" y="216" width="15" height="5" rx="1" fill="url(#htx-dual-maudio-port)" />
+                                                <rect x="127" y="220.5" width="9" height="1.8" fill="#090a0c" />
+                                                <path d="M 163 216 L 187 216 L 185 221.5 L 165 221.5 Z" fill="url(#htx-dual-maudio-port)" />
+                                                <rect x="167" y="217.5" width="16" height="2.2" rx="0.5" fill="#0b0c0e" />
+                                            </g>
+                                            <!-- Main Body -->
+                                            <g>
+                                                <rect x="44" y="29" width="172" height="188" rx="15" fill="url(#htx-dual-maudio-body)" stroke="#484d57" stroke-width="1.5" />
+                                                <rect x="46.5" y="31.5" width="167" height="183" rx="13" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.14" />
+                                                <polygon points="46,42 155,31 214,105 46,155" fill="url(#htx-dual-maudio-sheen)" />
+                                                <g fill="#d8dde5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="6" text-anchor="middle" letter-spacing="0.4">
+                                                    <text x="74" y="45">OFF/</text>
+                                                    <text x="74" y="51.5">VOLUME</text>
+                                                </g>
+                                                <g fill="#d8dde5" stroke="#d8dde5">
+                                                    <g transform="translate(129.5, 44.5)" fill="none" stroke-width="1.1">
+                                                        <path d="M -3.4 1 A 3.4 3.4 0 0 1 3.4 1" />
+                                                        <rect x="-4.4" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#d8dde5" />
+                                                        <rect x="2.7" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#d8dde5" />
+                                                    </g>
+                                                    <g transform="translate(170.5, 44.5)" fill="none" stroke-width="1.1">
+                                                        <path d="M -3.4 1 A 3.4 3.4 0 0 1 3.4 1" />
+                                                        <rect x="-4.4" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#d8dde5" />
+                                                        <rect x="2.7" y="0.5" width="1.7" height="2.8" rx="0.5" fill="#d8dde5" />
+                                                    </g>
+                                                </g>
+                                                <text x="130" y="79" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="19.5" letter-spacing="1.4" fill="#e8edf5">M-AUDIO</text>
+                                                <g transform="translate(74, 106)">
+                                                    <rect x="0" y="0" width="21" height="54" rx="10.5" fill="#0d0e11" stroke="#626875" stroke-width="1.5" />
+                                                    <rect x="2.4" y="2.4" width="16.2" height="49.2" rx="8.1" fill="#23262d" />
+                                                    <circle cx="10.5" cy="34" r="2.3" fill="#eef2f7" opacity="0.92" />
+                                                    <g id="dual-maudio-led" filter="url(#htx-dual-led-glow)">
+                                                        <circle cx="10.5" cy="44" r="3.1" fill="#ff7ae5" />
+                                                        <circle cx="10.5" cy="44" r="1.5" fill="#ffffff" />
+                                                    </g>
+                                                </g>
+                                                <g fill="#d8dde5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" text-anchor="middle">
+                                                    <text x="77" y="196" font-size="6.2" letter-spacing="0.5">BOOST</text>
+                                                    <text x="58.5" y="204.5" font-size="5.3">FLAT</text>
+                                                    <circle cx="68.8" cy="202.8" r="0.9" fill="#d8dde5" />
+                                                    <text x="77" y="204.5" font-size="5.6">M</text>
+                                                    <circle cx="85.2" cy="202.8" r="0.9" fill="#d8dde5" />
+                                                    <text x="92.5" y="204.5" font-size="5.6">H</text>
+                                                </g>
+                                                <text x="131.5" y="200" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="6.2" letter-spacing="0.5" fill="#d8dde5">INPUT</text>
+                                            </g>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- Upper Samsung DVD Home Theater Receiver (AUX 1) -->
+                                <div class="w-full relative z-10">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 135" class="w-full h-auto block">
+                                        <rect x="62" y="113" width="56" height="6" rx="2" fill="#070809" />
+                                        <rect x="802" y="113" width="56" height="6" rx="2" fill="#070809" />
+                                        <g filter="url(#htx-dual-unit-shadow)">
+                                            <rect x="20" y="15" width="880" height="99" rx="4" fill="#0c0d10" stroke="#3f444e" stroke-width="1.3" />
+                                            <line x1="24" y1="16" x2="896" y2="16" stroke="#525864" stroke-width="1" />
+                                            <path d="M 21 19 Q 21 16 24 16 L 896 16 Q 899 16 899 19 L 899 79 L 21 79 Z" fill="url(#htx-dual-sam-gloss)" />
+                                            <!-- Upper Horizontal Seam & Left Brushed Silver Slot Trim -->
+                                            <rect x="21" y="36" width="878" height="3.2" fill="#030304" />
+                                            <line x1="21" y1="39.5" x2="899" y2="39.5" stroke="#383c45" stroke-width="0.8" />
+                                            <rect x="22" y="33.5" width="292" height="8.5" rx="1.5" fill="url(#htx-dual-sam-slot)" stroke="#23262d" stroke-width="0.8" />
+                                            <rect x="26" y="36.2" width="284" height="3" rx="0.8" fill="#181a1f" />
+                                            <!-- SAMSUNG Left Wordmark -->
+                                            <text x="42" y="62.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="13.5" letter-spacing="2.2" fill="#aeb5c0">SAMSUNG</text>
+                                            <!-- Center VFD Display -->
+                                            <rect x="382" y="44" width="136" height="29" rx="2.5" fill="#050709" stroke="#252931" stroke-width="1" />
+                                            <g filter="url(#htx-dual-vfd-glow)">
+                                                <text id="dual-vfd-top" x="450" y="63.5" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="14.5" letter-spacing="2.6" fill="#46e8c8">AUX 1</text>
+                                            </g>
+                                            <!-- 4 Flush Capacitive Touch Icons -->
+                                            <g transform="translate(566, 51)" opacity="0.92">
+                                                <!-- Eject -->
+                                                <g transform="translate(0, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <path d="M 5.5 9.5 L 9 5 L 12.5 9.5 Z" fill="#c7cdd6" />
+                                                    <rect x="5.5" y="11" width="7" height="1.5" fill="#c7cdd6" />
+                                                </g>
+                                                <!-- Function [F] -->
+                                                <g transform="translate(38, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <rect x="5" y="4.5" width="8" height="8" rx="1" fill="none" stroke="#c7cdd6" stroke-width="1.1" />
+                                                    <text x="9" y="10.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="6.8" fill="#c7cdd6">F</text>
+                                                </g>
+                                                <!-- Stop -->
+                                                <g transform="translate(76, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <rect x="5.5" y="5" width="7" height="7" rx="0.8" fill="#c7cdd6" />
+                                                </g>
+                                                <!-- Play / Pause -->
+                                                <g transform="translate(114, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <path d="M 5 5.2 L 9.5 8.5 L 5 11.8 Z" fill="#c7cdd6" />
+                                                    <rect x="10.8" y="5.5" width="1.3" height="6" fill="#c7cdd6" />
+                                                    <rect x="13" y="5.5" width="1.3" height="6" fill="#c7cdd6" />
+                                                </g>
+                                            </g>
+                                            <!-- Signature Sculpted Curved Gloss Wave on Right -->
+                                            <g>
+                                                <rect x="728" y="41" width="126" height="36" rx="2" fill="url(#htx-dual-sam-curved)" stroke="#23262c" stroke-width="0.9" />
+                                                <line x1="762" y1="42" x2="762" y2="76" stroke="#ffffff" stroke-width="1.4" opacity="0.18" />
+                                            </g>
+                                            <!-- Flush Power Button -->
+                                            <g transform="translate(862, 41)">
+                                                <rect x="0" y="0" width="32" height="36" rx="2" fill="#101216" stroke="#2d313a" stroke-width="0.9" />
+                                                <g transform="translate(16, 18)" stroke="#b8bec8" stroke-width="1.4" fill="none" stroke-linecap="round">
+                                                    <path d="M -3.8 -3.2 A 5 5 0 1 0 3.8 -3.2" />
+                                                    <line x1="0" y1="-5.5" x2="0" y2="-1" />
+                                                </g>
+                                            </g>
+                                            <polygon points="155,16 300,16 258,79 115,79" fill="url(#htx-dual-sam-sheen)" />
+                                            <!-- Matte Charcoal Angled Lower Bevel -->
+                                            <path d="M 21 79 L 899 79 L 896 111 Q 895 113 891 113 L 29 113 Q 25 113 24 111 Z" fill="url(#htx-dual-sam-matte)" />
+                                            <line x1="21" y1="79" x2="899" y2="79" stroke="#050506" stroke-width="1.5" />
+                                            <line x1="21" y1="80.2" x2="899" y2="80.2" stroke="#30343d" stroke-width="0.8" />
+                                            <!-- Left-Center Port -->
+                                            <g transform="translate(278, 96)">
+                                                <circle cx="0" cy="0" r="8.5" fill="#090a0c" stroke="#363a43" stroke-width="1.2" />
+                                                <circle cx="0" cy="0" r="5" fill="#040405" />
+                                                <circle cx="-1.5" cy="-1.5" r="1.4" fill="#3a4452" opacity="0.75" />
+                                            </g>
+                                            <!-- Center-Right MIC 1 / MIC 2 / USB Pill Pod -->
+                                            <g transform="translate(458, 86)">
+                                                <rect x="0" y="0" width="166" height="20" rx="10" fill="#181a20" stroke="#353943" stroke-width="1.1" />
+                                                <text x="11" y="8" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 1</text>
+                                                <g transform="translate(29, 10)">
+                                                    <circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.6" />
+                                                    <circle cx="0" cy="0" r="3.3" fill="#000000" />
+                                                </g>
+                                                <text x="45" y="15" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 2</text>
+                                                <g transform="translate(64, 10)">
+                                                    <circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.6" />
+                                                    <circle cx="0" cy="0" r="3.3" fill="#000000" />
+                                                </g>
+                                                <g transform="translate(88, 4.5)">
+                                                    <text x="14" y="-1.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="3.8" fill="#89909c">5V 500mA</text>
+                                                    <rect x="0" y="0" width="28" height="11" rx="1.6" fill="#070809" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.3" />
+                                                    <rect x="3" y="4" width="22" height="3.2" rx="0.5" fill="#a8aeb8" />
+                                                </g>
+                                                <g transform="translate(126, 10)" stroke="#89909c" stroke-width="0.9" fill="none" stroke-linecap="round">
+                                                    <line x1="0" y1="0" x2="14" y2="0" />
+                                                    <circle cx="0" cy="0" r="1.3" fill="#89909c" />
+                                                    <path d="M 14 0 L 11.5 -1.5 L 11.5 1.5 Z" fill="#89909c" />
+                                                    <path d="M 4 0 L 6.5 -2.5 L 9.5 -2.5" />
+                                                    <circle cx="10" cy="-2.5" r="0.9" fill="#89909c" />
+                                                    <path d="M 6 0 L 8.5 2.5 L 11 2.5" />
+                                                    <rect x="11" y="1.7" width="1.6" height="1.6" fill="#89909c" />
+                                                </g>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <!-- Lower Samsung DVD Home Theater Receiver (AUX 2) -->
+                                <div class="w-full relative z-10 -mt-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 135" class="w-full h-auto block">
+                                        <rect x="62" y="113" width="56" height="6" rx="2" fill="#070809" />
+                                        <rect x="802" y="113" width="56" height="6" rx="2" fill="#070809" />
+                                        <g filter="url(#htx-dual-unit-shadow)">
+                                            <rect x="20" y="15" width="880" height="99" rx="4" fill="#0c0d10" stroke="#3f444e" stroke-width="1.3" />
+                                            <line x1="24" y1="16" x2="896" y2="16" stroke="#525864" stroke-width="1" />
+                                            <path d="M 21 19 Q 21 16 24 16 L 896 16 Q 899 16 899 19 L 899 79 L 21 79 Z" fill="url(#htx-dual-sam-gloss)" />
+                                            <rect x="21" y="36" width="878" height="3.2" fill="#030304" />
+                                            <line x1="21" y1="39.5" x2="899" y2="39.5" stroke="#383c45" stroke-width="0.8" />
+                                            <rect x="22" y="33.5" width="292" height="8.5" rx="1.5" fill="url(#htx-dual-sam-slot)" stroke="#23262d" stroke-width="0.8" />
+                                            <rect x="26" y="36.2" width="284" height="3" rx="0.8" fill="#181a1f" />
+                                            <text x="42" y="62.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="13.5" letter-spacing="2.2" fill="#aeb5c0">SAMSUNG</text>
+                                            <rect x="382" y="44" width="136" height="29" rx="2.5" fill="#050709" stroke="#252931" stroke-width="1" />
+                                            <g filter="url(#htx-dual-vfd-glow)">
+                                                <text id="dual-vfd-bot" x="450" y="63.5" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="14.5" letter-spacing="2.6" fill="#46e8c8">AUX 2</text>
+                                            </g>
+                                            <g transform="translate(566, 51)" opacity="0.92">
+                                                <g transform="translate(0, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <path d="M 5.5 9.5 L 9 5 L 12.5 9.5 Z" fill="#c7cdd6" />
+                                                    <rect x="5.5" y="11" width="7" height="1.5" fill="#c7cdd6" />
+                                                </g>
+                                                <g transform="translate(38, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <rect x="5" y="4.5" width="8" height="8" rx="1" fill="none" stroke="#c7cdd6" stroke-width="1.1" />
+                                                    <text x="9" y="10.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="6.8" fill="#c7cdd6">F</text>
+                                                </g>
+                                                <g transform="translate(76, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <rect x="5.5" y="5" width="7" height="7" rx="0.8" fill="#c7cdd6" />
+                                                </g>
+                                                <g transform="translate(114, 0)">
+                                                    <rect x="0" y="0" width="18" height="17" rx="3" fill="rgba(255,255,255,0.04)" stroke="#3e434d" stroke-width="0.7" />
+                                                    <path d="M 5 5.2 L 9.5 8.5 L 5 11.8 Z" fill="#c7cdd6" />
+                                                    <rect x="10.8" y="5.5" width="1.3" height="6" fill="#c7cdd6" />
+                                                    <rect x="13" y="5.5" width="1.3" height="6" fill="#c7cdd6" />
+                                                </g>
+                                            </g>
+                                            <g>
+                                                <rect x="728" y="41" width="126" height="36" rx="2" fill="url(#htx-dual-sam-curved)" stroke="#23262c" stroke-width="0.9" />
+                                                <line x1="762" y1="42" x2="762" y2="76" stroke="#ffffff" stroke-width="1.4" opacity="0.18" />
+                                            </g>
+                                            <g transform="translate(862, 41)">
+                                                <rect x="0" y="0" width="32" height="36" rx="2" fill="#101216" stroke="#2d313a" stroke-width="0.9" />
+                                                <g transform="translate(16, 18)" stroke="#b8bec8" stroke-width="1.4" fill="none" stroke-linecap="round">
+                                                    <path d="M -3.8 -3.2 A 5 5 0 1 0 3.8 -3.2" />
+                                                    <line x1="0" y1="-5.5" x2="0" y2="-1" />
+                                                </g>
+                                            </g>
+                                            <polygon points="155,16 300,16 258,79 115,79" fill="url(#htx-dual-sam-sheen)" />
+                                            <path d="M 21 79 L 899 79 L 896 111 Q 895 113 891 113 L 29 113 Q 25 113 24 111 Z" fill="url(#htx-dual-sam-matte)" />
+                                            <line x1="21" y1="79" x2="899" y2="79" stroke="#050506" stroke-width="1.5" />
+                                            <line x1="21" y1="80.2" x2="899" y2="80.2" stroke="#30343d" stroke-width="0.8" />
+                                            <g transform="translate(278, 96)">
+                                                <circle cx="0" cy="0" r="8.5" fill="#090a0c" stroke="#363a43" stroke-width="1.2" />
+                                                <circle cx="0" cy="0" r="5" fill="#040405" />
+                                                <circle cx="-1.5" cy="-1.5" r="1.4" fill="#3a4452" opacity="0.75" />
+                                            </g>
+                                            <g transform="translate(458, 86)">
+                                                <rect x="0" y="0" width="166" height="20" rx="10" fill="#181a20" stroke="#353943" stroke-width="1.1" />
+                                                <text x="11" y="8" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 1</text>
+                                                <g transform="translate(29, 10)">
+                                                    <circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.6" />
+                                                    <circle cx="0" cy="0" r="3.3" fill="#000000" />
+                                                </g>
+                                                <text x="45" y="15" font-family="Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#89909c">MIC 2</text>
+                                                <g transform="translate(64, 10)">
+                                                    <circle cx="0" cy="0" r="6.2" fill="#060708" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.6" />
+                                                    <circle cx="0" cy="0" r="3.3" fill="#000000" />
+                                                </g>
+                                                <g transform="translate(88, 4.5)">
+                                                    <text x="14" y="-1.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="3.8" fill="#89909c">5V 500mA</text>
+                                                    <rect x="0" y="0" width="28" height="11" rx="1.6" fill="#070809" stroke="url(#htx-dual-sam-chrome)" stroke-width="1.3" />
+                                                    <rect x="3" y="4" width="22" height="3.2" rx="0.5" fill="#a8aeb8" />
+                                                </g>
+                                                <g transform="translate(126, 10)" stroke="#89909c" stroke-width="0.9" fill="none" stroke-linecap="round">
+                                                    <line x1="0" y1="0" x2="14" y2="0" />
+                                                    <circle cx="0" cy="0" r="1.3" fill="#89909c" />
+                                                    <path d="M 14 0 L 11.5 -1.5 L 11.5 1.5 Z" fill="#89909c" />
+                                                    <path d="M 4 0 L 6.5 -2.5 L 9.5 -2.5" />
+                                                    <circle cx="10" cy="-2.5" r="0.9" fill="#89909c" />
+                                                    <path d="M 6 0 L 8.5 2.5 L 11 2.5" />
+                                                    <rect x="11" y="1.7" width="1.6" height="1.6" fill="#89909c" />
+                                                </g>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <span class="mt-2 px-3 py-1 rounded-full bg-zinc-950/90 border border-zinc-800/80 text-[8.5px] font-mono font-bold tracking-widest text-zinc-400 uppercase">
+                                    M-AUDIO SPLITTER • DUAL SAMSUNG RECEIVERS
+                                </span>
+                            </div>
+
+                            <!-- RIGHT WING: Sub R + Tower R1 + Tower R2 -> Right (R) Fader -->
+                            <div class="flex flex-col items-center justify-end gap-0 text-center group relative flex-shrink-0">
+                                <div class="flex items-end justify-center gap-2">
+                                    <!-- Sub R -->
+                                    <div id="dual-wrapper-subR"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 74px; height: 124px;" title="Right Wing — Subwoofer">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-subR" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 160 260" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="20" y="10" width="120" height="240" rx="6" fill="url(#htx-dual-sub-cab)" stroke="#52525b" stroke-width="2" />
+                                            <rect x="21" y="11" width="118" height="238" rx="5" fill="none" stroke="url(#htx-dual-cab-hi)" stroke-width="1.5" />
+                                            <line x1="24" y1="12" x2="136" y2="12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1" />
+                                            <g id="dual-cone-subR" style="transform-origin: 80px 72px;">
+                                                <circle cx="80" cy="72" r="52" fill="url(#htx-dual-sub-bezel)" stroke="#52525b" stroke-width="2" />
+                                                <circle cx="80" cy="72" r="50.5" fill="#050507" />
+                                                <circle cx="80" cy="72" r="50" fill="url(#htx-dual-sub-mesh)" />
+                                                <circle cx="80" cy="72" r="50" fill="url(#htx-dual-mesh-shade)" />
+                                                <circle id="dual-sub-neon-R" cx="80" cy="72" r="51" fill="none" stroke="#f59e0b" stroke-width="0" filter="url(#htx-dual-audio-glow)" opacity="0" />
+                                            </g>
+                                            <circle cx="80" cy="192" r="42" fill="url(#htx-dual-funnel)" stroke="#52525b" stroke-width="2" />
+                                            <circle cx="80" cy="192" r="20" fill="#020204" stroke="#52525b" stroke-width="1" />
+                                            <g>
+                                                <path id="dual-ripple-R1" class="dual-air-ripple" d="M 62,204 Q 80,215 98,204" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" opacity="0" />
+                                                <path id="dual-ripple-R2" class="dual-air-ripple" d="M 52,212 Q 80,227 108,212" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0" />
+                                            </g>
+                                        </svg>
+                                    </div>
+
+                                    <!-- Tower R1 -->
+                                    <div id="dual-wrapper-towerR1"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 54px; height: 164px;" title="Right Wing — Tower 1">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-towerR1" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 120 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#09090b" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="#141418" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" />
+                                            <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#htx-dual-glass-spec)" opacity="0.65" />
+                                            <rect x="30" y="15" width="60" height="230" rx="4" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+                                            <rect x="33" y="18" width="54" height="105" rx="2" fill="url(#htx-dual-mesh)" stroke="#52525b" stroke-width="1.4" />
+                                            <g id="dual-cone-towerR1" style="transform-origin: 60px 65px;">
+                                                <circle cx="60" cy="45" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="45" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                                <circle cx="60" cy="85" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="85" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                            </g>
+                                            <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
+                                        </svg>
+                                    </div>
+
+                                    <!-- Tower R2 -->
+                                    <div id="dual-wrapper-towerR2"
+                                        class="transition-all duration-100 flex items-center justify-center relative z-10 cursor-pointer"
+                                        style="width: 54px; height: 164px;" title="Right Wing — Tower 2">
+                                        <div class="speaker-visual-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none overflow-visible">
+                                            <div id="dual-glow-towerR2" class="speaker-glow-light absolute rounded-full filter blur-xl opacity-0 transition-opacity duration-300"></div>
+                                        </div>
+                                        <svg viewBox="0 0 120 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265 L 110,271 L 105,276 L 15,276 L 10,271 Z" fill="#09090b" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 25,235 L 95,235 L 110,265 L 105,270 L 15,270 L 10,265 Z" fill="#141418" stroke="#52525b" stroke-width="2" />
+                                            <path d="M 10,265 L 15,270 L 105,270 L 110,265" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" />
+                                            <path d="M 32,235 L 58,235 L 95,270 L 70,270 Z" fill="url(#htx-dual-glass-spec)" opacity="0.65" />
+                                            <rect x="30" y="15" width="60" height="230" rx="4" fill="#1e1e24" stroke="#52525b" stroke-width="2" />
+                                            <rect x="33" y="18" width="54" height="105" rx="2" fill="url(#htx-dual-mesh)" stroke="#52525b" stroke-width="1.4" />
+                                            <g id="dual-cone-towerR2" style="transform-origin: 60px 65px;">
+                                                <circle cx="60" cy="45" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="45" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                                <circle cx="60" cy="85" r="16" fill="#18181b" stroke="#f59e0b" stroke-width="1" />
+                                                <circle cx="60" cy="85" r="7" fill="#f59e0b" filter="url(#htx-dual-audio-glow)" />
+                                            </g>
+                                            <line x1="30" y1="123" x2="90" y2="123" stroke="#52525b" stroke-width="3" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- Branching 3-Cabinet Hi-Fi Cables into Right (R) Fader -->
+                                <div class="dual-wires-zone relative w-[198px] h-14 -mt-2 -mb-2 flex items-center justify-center overflow-visible pointer-events-none z-0">
+                                    <svg viewBox="0 0 210 56" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="96" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                        <rect x="108" y="48" width="6" height="8" rx="1.5" fill="#18181b" stroke="#52525b" stroke-width="0.8" />
+                                        <circle cx="99" cy="51" r="1.4" fill="#ef4444" />
+                                        <circle cx="111" cy="51" r="1.4" fill="#09090b" stroke="#71717a" stroke-width="0.5" />
+                                        <path d="M 99,52 C 88,30 48,26 42,2" fill="none" stroke="url(#htx-dual-wire-pos)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                        <path d="M 105,52 C 108,32 120,22 121,2" fill="none" stroke="url(#htx-dual-wire-neg)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                        <path d="M 111,52 C 122,30 176,26 182,2" fill="none" stroke="url(#htx-dual-wire-pos)" stroke-width="2.2" stroke-linecap="round" filter="url(#htx-dual-wire-glow)" />
+                                    </svg>
+                                </div>
+
+                                <!-- Right (R) Primary Stereo Fader Card -->
+                                <div class="fader-card relative z-10 w-[166px] bg-[#09090d]/90 border border-[#181822]/90 px-3.5 pt-1.5 pb-2.5 rounded-2xl flex flex-col gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.6)]">
+                                    <div class="flex items-center justify-between font-mono w-full px-0.5">
+                                        <button id="dual-mute-R"
+                                            class="mute-chan-btn text-zinc-600 hover:text-red-500 transition-all cursor-pointer flex-shrink-0"
+                                            title="Mute Right Channel">
+                                            <i id="dual-mute-icon-R" class="fa-solid fa-volume-high text-[8px]"></i>
+                                        </button>
+                                        <span id="dual-val-R" class="text-xs font-black tracking-wider text-amber-500 flex-shrink-0">80%</span>
+                                    </div>
+                                    <div class="relative w-full h-4 flex items-center">
+                                        <div class="absolute left-0 right-0 h-[5px] bg-[#14141e] rounded-full"></div>
+                                        <div id="dual-track-R" class="absolute left-0 h-[5px] bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width: 80%"></div>
+                                        <div id="dual-thumb-R" class="absolute w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.7)] pointer-events-none -translate-x-1/2" style="left: 80%"></div>
+                                        <input type="range" min="0" max="100" value="80" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="dual-slider-R">
+                                    </div>
+                                    <span class="fader-channel-name">Right (R)</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
                     <!-- Diagnostic Scope and Mini Player side-by-side (50/50 Equal Balance) -->
                     <div
                         class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch w-full max-w-5xl mt-4 relative z-20">
@@ -1489,83 +2400,458 @@
                             </div>
                         </div>
 
-                        <!-- Mini Media Player (50% Width) -->
+                        <!-- Mini Media Player / Dual Analog VU Meters Carousel (50% Width) -->
                         <div id="player-card"
-                            class="w-full min-w-0 flex items-center justify-between gap-4 p-3.5 apple-glass-card rounded-2xl h-[112px] relative overflow-hidden">
+                            class="w-full min-w-0 apple-glass-card rounded-2xl h-[112px] relative overflow-hidden select-none cursor-grab group/player"
+                            title="Swipe or use arrows to switch between Media Player and Analog Meters">
 
-                            <!-- Left: Album Art / Vinyl Disc with Ambient Glow -->
-                            <div id="player-art-wrap"
-                                class="w-18 h-18 rounded-2xl bg-zinc-950/80 border border-white/10 relative flex-shrink-0 flex items-center justify-center overflow-hidden shadow-lg group backdrop-blur-md">
-                                <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/15 to-transparent"></div>
-                                <!-- Spinning Vinyl Disc (Fallback) -->
-                                <div id="player-record"
-                                    class="w-14 h-14 rounded-full border border-zinc-800 bg-[#0c0c12] flex items-center justify-center animate-spin-slow paused-animation relative">
-                                    <div class="absolute inset-1 rounded-full border border-zinc-900/60"></div>
-                                    <div class="absolute inset-2.5 rounded-full border border-zinc-900/60"></div>
-                                    <div
-                                        class="w-4 h-4 rounded-full bg-amber-500 border border-black flex items-center justify-center shadow-inner">
-                                        <div class="w-1.5 h-1.5 rounded-full bg-black"></div>
+                            <!-- Horizontal Slide Track -->
+                            <div id="player-carousel-track">
+
+                                <!-- SLIDE 1: Mini Media Player -->
+                                <div id="player-slide-media"
+                                    class="w-full h-full flex-shrink-0 flex items-center justify-between gap-4 p-3.5 px-4">
+
+                                    <!-- Left: Album Art / Vinyl Disc with Ambient Glow -->
+                                    <div id="player-art-wrap"
+                                        class="w-18 h-18 rounded-2xl bg-zinc-950/80 border border-white/10 relative flex-shrink-0 flex items-center justify-center overflow-hidden shadow-lg group backdrop-blur-md">
+                                        <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/15 to-transparent"></div>
+                                        <!-- Spinning Vinyl Disc (Fallback) -->
+                                        <div id="player-record"
+                                            class="w-14 h-14 rounded-full border border-zinc-800 bg-[#0c0c12] flex items-center justify-center animate-spin-slow paused-animation relative">
+                                            <div class="absolute inset-1 rounded-full border border-zinc-900/60"></div>
+                                            <div class="absolute inset-2.5 rounded-full border border-zinc-900/60"></div>
+                                            <div
+                                                class="w-4 h-4 rounded-full bg-amber-500 border border-black flex items-center justify-center shadow-inner">
+                                                <div class="w-1.5 h-1.5 rounded-full bg-black"></div>
+                                            </div>
+                                        </div>
+                                        <!-- Real Album Artwork Overlay -->
+                                        <img id="player-art-img"
+                                            class="absolute inset-0 w-full h-full object-cover hidden transition-all duration-300 rounded-2xl"
+                                            src="" alt="Album Art" />
+                                    </div>
+
+                                    <!-- Center: Track Title, Artist, Live Equalizer -->
+                                    <div class="flex-1 flex flex-col justify-between h-full py-1 min-w-0 pr-2">
+                                        <!-- Top Status Header -->
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <div id="player-eq-container" class="mini-eq-container paused-eq">
+                                                <div class="mini-eq-bar"></div>
+                                                <div class="mini-eq-bar"></div>
+                                                <div class="mini-eq-bar"></div>
+                                                <div class="mini-eq-bar"></div>
+                                            </div>
+                                            <span
+                                                class="text-[8px] font-mono font-bold tracking-widest text-amber-500/90 uppercase">NOW
+                                                PLAYING</span>
+                                            <span id="player-badge"
+                                                class="text-[7px] font-mono text-zinc-500 bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800 font-bold ml-auto flex-shrink-0">IDLE</span>
+                                        </div>
+
+                                        <!-- Song Title & Artist -->
+                                        <div class="flex flex-col min-w-0">
+                                            <span id="player-title"
+                                                class="text-[13px] font-bold text-zinc-100 truncate tracking-wide leading-tight">No
+                                                Active Media</span>
+                                            <span id="player-artist"
+                                                class="text-[10px] text-zinc-400 font-mono truncate leading-normal mt-0.5">Play
+                                                audio on Windows</span>
+                                        </div>
+
+                                        <!-- Studio Matrix Tag -->
+                                        <div
+                                            class="flex items-center gap-1.5 font-mono text-[7.5px] text-zinc-550 uppercase tracking-widest">
+                                            <span class="text-amber-500 font-bold">5.1</span>
+                                            <span>SURROUND ACOUSTIC STREAM</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Right: Sleek Floating Glassmorphic Transport Controls -->
+                                    <div id="player-controls-wrap"
+                                        class="flex items-center gap-1.5 flex-shrink-0 bg-zinc-950/70 p-1.5 rounded-2xl border border-white/10 shadow-md backdrop-blur-md">
+                                        <button id="player-prev-btn"
+                                            class="w-8 h-8 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                                            title="Previous Track">
+                                            <i class="fa-solid fa-backward-step text-[11px]"></i>
+                                        </button>
+                                        <button id="player-play-btn"
+                                            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 hover:brightness-110 text-black shadow-lg shadow-amber-500/25 flex items-center justify-center transition-all cursor-pointer"
+                                            title="Play / Pause">
+                                            <i id="player-play-icon" class="fa-solid fa-play text-xs ml-0.5"></i>
+                                        </button>
+                                        <button id="player-next-btn"
+                                            class="w-8 h-8 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                                            title="Next Track">
+                                            <i class="fa-solid fa-forward-step text-[11px]"></i>
+                                        </button>
                                     </div>
                                 </div>
-                                <!-- Real Album Artwork Overlay -->
-                                <img id="player-art-img"
-                                    class="absolute inset-0 w-full h-full object-cover hidden transition-all duration-300 rounded-2xl"
-                                    src="" alt="Album Art" />
-                            </div>
 
-                            <!-- Center: Track Title, Artist, Live Equalizer -->
-                            <div class="flex-1 flex flex-col justify-between h-full py-1 min-w-0 pr-2">
-                                <!-- Top Status Header -->
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <div id="player-eq-container" class="mini-eq-container paused-eq">
-                                        <div class="mini-eq-bar"></div>
-                                        <div class="mini-eq-bar"></div>
-                                        <div class="mini-eq-bar"></div>
-                                        <div class="mini-eq-bar"></div>
+                                <!-- SLIDE 2: Dual Analog Meters (Subwoofer LFE Ammeter & Master 5.1 Out VU Meter) -->
+                                <div id="player-slide-meters"
+                                    class="w-full h-full flex-shrink-0 flex items-center justify-between gap-2 px-5 py-1.5">
+
+                                    <!-- Left Meter: SUBWOOFER · LFE Ammeter -->
+                                    <div class="flex-1 h-full flex items-center justify-center gap-3 min-w-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 380" class="h-full w-auto max-h-[96px] flex-shrink-0 pointer-events-none" preserveAspectRatio="xMidYMid meet">
+                                            <defs>
+                                                <linearGradient id="chassis-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stop-color="#22252D" />
+                                                    <stop offset="50%" stop-color="#15171C" />
+                                                    <stop offset="100%" stop-color="#0E1014" />
+                                                </linearGradient>
+                                                <linearGradient id="bezel-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stop-color="#0A0B0E" />
+                                                    <stop offset="100%" stop-color="#1E2128" />
+                                                </linearGradient>
+                                                <radialGradient id="dial-bg" cx="50%" cy="75%" r="75%">
+                                                    <stop offset="0%" stop-color="#171920" />
+                                                    <stop offset="70%" stop-color="#0D0E12" />
+                                                    <stop offset="100%" stop-color="#08090C" />
+                                                </radialGradient>
+                                                <radialGradient id="amber-glow-grad" cx="50%" cy="68%" r="60%">
+                                                    <stop offset="0%" stop-color="#FF9F0A" stop-opacity="0.55" />
+                                                    <stop offset="55%" stop-color="#FF8800" stop-opacity="0.16" />
+                                                    <stop offset="100%" stop-color="#FF8800" stop-opacity="0" />
+                                                </radialGradient>
+                                                <linearGradient id="glass-shine" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                                                    <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.015" />
+                                                    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0" />
+                                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+                                                </linearGradient>
+                                                <radialGradient id="screw-grad" cx="35%" cy="30%" r="70%">
+                                                    <stop offset="0%" stop-color="#353944" />
+                                                    <stop offset="70%" stop-color="#181A20" />
+                                                    <stop offset="100%" stop-color="#0B0C0F" />
+                                                </radialGradient>
+                                                <pattern id="dot-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                                                    <circle cx="2" cy="2" r="0.7" fill="#FFFFFF" fill-opacity="0.045" />
+                                                </pattern>
+                                                <filter id="amber-glow" x="-30%" y="-30%" width="160%" height="160%">
+                                                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                                    <feMerge>
+                                                        <feMergeNode in="blur" />
+                                                        <feMergeNode in="SourceGraphic" />
+                                                    </feMerge>
+                                                </filter>
+                                                <filter id="needle-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                                                    <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.8" />
+                                                </filter>
+                                                <clipPath id="window-clip">
+                                                    <rect x="30" y="30" width="340" height="244" rx="10" />
+                                                </clipPath>
+                                            </defs>
+                                            <rect x="8" y="8" width="384" height="364" rx="18" fill="url(#chassis-grad)" stroke="#2C303B" stroke-width="1.5" />
+                                            <rect x="10" y="10" width="380" height="360" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1" />
+                                            <rect x="24" y="24" width="352" height="256" rx="14" fill="url(#bezel-grad)" stroke="#262A34" stroke-width="1" />
+                                            <g clip-path="url(#window-clip)">
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#dial-bg)" />
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#dot-grid)" />
+                                                <rect id="bass-backlight" x="30" y="30" width="340" height="244" fill="url(#amber-glow-grad)" opacity="0.25" />
+                                                <path d="M 65.65 155.65 A 190 190 0 0 1 286.26 120.71" fill="none" stroke="#7A8190" stroke-width="1.5" stroke-linecap="round" />
+                                                <path d="M 286.26 120.71 A 190 190 0 0 1 334.35 155.65" fill="none" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round" filter="url(#amber-glow)" />
+                                                <g stroke="#B8BFC9" stroke-linecap="round">
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-45, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-27, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-9, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(9, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(-36, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(-18, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(0, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(18, 200, 290)" />
+                                                    <g stroke="#68707E" stroke-width="1">
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-43.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-41.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-39.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-37.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-34.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-32.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-30.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-28.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-25.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-23.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-21.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-19.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-16.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-14.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-12.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-10.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-7.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-5.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-3.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-1.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(1.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(3.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(5.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(7.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(10.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(12.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(14.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(16.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(19.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(21.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(23.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(25.2, 200, 290)" />
+                                                    </g>
+                                                </g>
+                                                <g stroke="#FF9F0A" stroke-linecap="round" filter="url(#amber-glow)">
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(27, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(45, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.6" transform="rotate(36, 200, 290)" />
+                                                    <g stroke-width="1" stroke-opacity="0.85">
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(28.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(30.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(32.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(34.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(37.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(39.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(41.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(43.2, 200, 290)" />
+                                                    </g>
+                                                </g>
+                                                <g font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="14" font-weight="600" text-anchor="middle">
+                                                    <text x="65" y="176" fill="#C4CAD4">0</text>
+                                                    <text x="98" y="95" fill="#C4CAD4">2</text>
+                                                    <text x="165" y="74" fill="#C4CAD4">4</text>
+                                                    <text x="235" y="74" fill="#C4CAD4">6</text>
+                                                    <text x="302" y="95" fill="#FF9F0A" filter="url(#amber-glow)">8</text>
+                                                    <text x="334" y="176" fill="#FF9F0A" filter="url(#amber-glow)">10</text>
+                                                </g>
+                                                <text x="200" y="192" font-family="'JetBrains Mono', 'Inter', monospace" font-size="30" font-weight="700" fill="#E6E9EF" text-anchor="middle" letter-spacing="1">A</text>
+                                                <text x="200" y="210" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="600" fill="#FF9F0A" fill-opacity="0.85" text-anchor="middle" letter-spacing="2.5">SUBWOOFER · LFE</text>
+                                                <g id="ammeter-needle" transform="rotate(-45, 200, 290)" filter="url(#needle-shadow)">
+                                                    <polygon points="198.2,290 201.8,290 200.6,122 199.4,122" fill="#D5D9E2" />
+                                                    <polygon points="199.1,128 200.9,128 200.4,95 199.6,95" fill="#FF9F0A" filter="url(#amber-glow)" />
+                                                    <line x1="200" y1="124" x2="200" y2="96" stroke="#FFE0A3" stroke-width="0.9" stroke-linecap="round" />
+                                                </g>
+                                                <path d="M 30 228 L 132 228 L 140 234 L 260 234 L 268 228 L 370 228 L 370 274 L 30 274 Z" fill="#13151A" stroke="#262A34" stroke-width="1" />
+                                                <path d="M 30 229 L 132 229 L 140 235 L 260 235 L 268 229 L 370 229" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+                                                <g font-family="'JetBrains Mono', monospace" fill="#5D6472" font-size="8.5" font-weight="600">
+                                                    <text x="44" y="260" letter-spacing="0.5">M42100</text>
+                                                    <text x="200" y="255" text-anchor="middle" font-size="7.5" letter-spacing="2" fill="#4D5360">HOMETHEATERX · 5.1</text>
+                                                    <text x="310" y="260" text-anchor="end">1.5</text>
+                                                </g>
+                                                <g stroke="#5D6472" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="278" y1="257" x2="288" y2="257" />
+                                                    <line x1="319" y1="260" x2="329" y2="260" />
+                                                    <line x1="324" y1="251" x2="324" y2="260" />
+                                                    <rect x="336" y="251" width="9" height="9" rx="1" />
+                                                    <circle cx="340.5" cy="255.5" r="2" />
+                                                    <path d="M 351 259 L 351 253 C 351 251 357 251 357 253 L 357 259" />
+                                                </g>
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#glass-shine)" pointer-events="none" />
+                                                <rect x="30" y="30" width="340" height="244" rx="10" fill="none" stroke="#000000" stroke-opacity="0.65" stroke-width="4" pointer-events="none" />
+                                            </g>
+                                            <g transform="translate(200, 322)">
+                                                <circle cx="0" cy="0" r="20" fill="#0B0C10" stroke="#252933" stroke-width="1.2" />
+                                                <circle cx="0" cy="0" r="16" fill="url(#screw-grad)" stroke="#2F3440" stroke-width="1" />
+                                                <rect x="-2.2" y="-14" width="4.4" height="28" rx="1.5" fill="#090A0D" transform="rotate(-24)" />
+                                                <line x1="-1.8" y1="-13" x2="-1.8" y2="13" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.8" transform="rotate(-24)" />
+                                                <path d="M -22 24 A 30 30 0 0 0 22 24" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" />
+                                                <polyline points="-18,21 -23,24 -19,28" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                <polyline points="18,21 23,24 19,28" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                            </g>
+                                        </svg>
+                                        <div class="flex flex-col font-mono text-left min-w-0">
+                                            <span class="text-[8px] font-bold tracking-widest text-amber-500/90 uppercase">SUBWOOFER · LFE</span>
+                                            <span id="meter-bass-val" class="text-sm font-black text-zinc-100 leading-tight mt-0.5">0.0 A</span>
+                                            <span id="meter-bass-state" class="text-[7.5px] text-zinc-500 uppercase tracking-wider mt-0.5">LOW-END IDLE</span>
+                                        </div>
                                     </div>
-                                    <span
-                                        class="text-[8px] font-mono font-bold tracking-widest text-amber-500/90 uppercase">NOW
-                                        PLAYING</span>
-                                    <span id="player-badge"
-                                        class="text-[7px] font-mono text-zinc-500 bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800 font-bold ml-auto flex-shrink-0">IDLE</span>
+
+                                    <!-- Subtle Center Divider -->
+                                    <div class="w-[1px] h-14 bg-zinc-800/80 flex-shrink-0"></div>
+
+                                    <!-- Right Meter: MASTER · 5.1 OUT VU Meter -->
+                                    <div class="flex-1 h-full flex items-center justify-center gap-3 min-w-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 380" class="h-full w-auto max-h-[96px] flex-shrink-0 pointer-events-none" preserveAspectRatio="xMidYMid meet">
+                                            <defs>
+                                                <linearGradient id="master-chassis-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stop-color="#22252D" />
+                                                    <stop offset="50%" stop-color="#15171C" />
+                                                    <stop offset="100%" stop-color="#0E1014" />
+                                                </linearGradient>
+                                                <linearGradient id="master-bezel-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                    <stop offset="0%" stop-color="#0A0B0E" />
+                                                    <stop offset="100%" stop-color="#1E2128" />
+                                                </linearGradient>
+                                                <radialGradient id="master-dial-bg" cx="50%" cy="75%" r="75%">
+                                                    <stop offset="0%" stop-color="#171920" />
+                                                    <stop offset="70%" stop-color="#0D0E12" />
+                                                    <stop offset="100%" stop-color="#08090C" />
+                                                </radialGradient>
+                                                <radialGradient id="master-amber-glow-grad" cx="50%" cy="68%" r="60%">
+                                                    <stop offset="0%" stop-color="#FF9F0A" stop-opacity="0.55" />
+                                                    <stop offset="55%" stop-color="#FF8800" stop-opacity="0.16" />
+                                                    <stop offset="100%" stop-color="#FF8800" stop-opacity="0" />
+                                                </radialGradient>
+                                                <linearGradient id="master-glass-shine" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                                                    <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.015" />
+                                                    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0" />
+                                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+                                                </linearGradient>
+                                                <radialGradient id="master-screw-grad" cx="35%" cy="30%" r="70%">
+                                                    <stop offset="0%" stop-color="#353944" />
+                                                    <stop offset="70%" stop-color="#181A20" />
+                                                    <stop offset="100%" stop-color="#0B0C0F" />
+                                                </radialGradient>
+                                                <pattern id="master-dot-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                                                    <circle cx="2" cy="2" r="0.7" fill="#FFFFFF" fill-opacity="0.045" />
+                                                </pattern>
+                                                <filter id="master-amber-glow" x="-30%" y="-30%" width="160%" height="160%">
+                                                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                                    <feMerge>
+                                                        <feMergeNode in="blur" />
+                                                        <feMergeNode in="SourceGraphic" />
+                                                    </feMerge>
+                                                </filter>
+                                                <filter id="master-needle-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                                                    <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.8" />
+                                                </filter>
+                                                <clipPath id="master-window-clip">
+                                                    <rect x="30" y="30" width="340" height="244" rx="10" />
+                                                </clipPath>
+                                            </defs>
+                                            <rect x="8" y="8" width="384" height="364" rx="18" fill="url(#master-chassis-grad)" stroke="#2C303B" stroke-width="1.5" />
+                                            <rect x="10" y="10" width="380" height="360" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1" />
+                                            <rect x="24" y="24" width="352" height="256" rx="14" fill="url(#master-bezel-grad)" stroke="#262A34" stroke-width="1" />
+                                            <g clip-path="url(#master-window-clip)">
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#master-dial-bg)" />
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#master-dot-grid)" />
+                                                <rect id="master-backlight" x="30" y="30" width="340" height="244" fill="url(#master-amber-glow-grad)" opacity="0.25" />
+                                                <path d="M 65.65 155.65 A 190 190 0 0 1 286.26 120.71" fill="none" stroke="#7A8190" stroke-width="1.5" stroke-linecap="round" />
+                                                <path d="M 286.26 120.71 A 190 190 0 0 1 334.35 155.65" fill="none" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round" filter="url(#master-amber-glow)" />
+                                                <g stroke="#B8BFC9" stroke-linecap="round">
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-45, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-27, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(-9, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(9, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(-36, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(-18, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(0, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.5" transform="rotate(18, 200, 290)" />
+                                                    <g stroke="#68707E" stroke-width="1">
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-43.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-41.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-39.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-37.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-34.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-32.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-30.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-28.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-25.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-23.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-21.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-19.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-16.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-14.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-12.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-10.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-7.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-5.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-3.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(-1.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(1.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(3.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(5.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(7.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(10.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(12.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(14.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(16.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(19.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(21.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(23.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(25.2, 200, 290)" />
+                                                    </g>
+                                                </g>
+                                                <g stroke="#FF9F0A" stroke-linecap="round" filter="url(#master-amber-glow)">
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(27, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="82" stroke-width="2.2" transform="rotate(45, 200, 290)" />
+                                                    <line x1="200" y1="100" x2="200" y2="87" stroke-width="1.6" transform="rotate(36, 200, 290)" />
+                                                    <g stroke-width="1" stroke-opacity="0.85">
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(28.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(30.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(32.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(34.2, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(37.8, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(39.6, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(41.4, 200, 290)" />
+                                                        <line x1="200" y1="100" x2="200" y2="92" transform="rotate(43.2, 200, 290)" />
+                                                    </g>
+                                                </g>
+                                                <g font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="14" font-weight="600" text-anchor="middle">
+                                                    <text x="65" y="176" fill="#C4CAD4">0</text>
+                                                    <text x="98" y="95" fill="#C4CAD4">2</text>
+                                                    <text x="165" y="74" fill="#C4CAD4">4</text>
+                                                    <text x="235" y="74" fill="#C4CAD4">6</text>
+                                                    <text x="302" y="95" fill="#FF9F0A" filter="url(#master-amber-glow)">8</text>
+                                                    <text x="334" y="176" fill="#FF9F0A" filter="url(#master-amber-glow)">10</text>
+                                                </g>
+                                                <text x="200" y="192" font-family="'JetBrains Mono', 'Inter', monospace" font-size="28" font-weight="700" fill="#E6E9EF" text-anchor="middle" letter-spacing="1.5">VU</text>
+                                                <text x="200" y="210" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="600" fill="#FF9F0A" fill-opacity="0.85" text-anchor="middle" letter-spacing="2.5">MASTER · 5.1 OUT</text>
+                                                <g id="master-needle" transform="rotate(-45, 200, 290)" filter="url(#master-needle-shadow)">
+                                                    <polygon points="198.2,290 201.8,290 200.6,122 199.4,122" fill="#D5D9E2" />
+                                                    <polygon points="199.1,128 200.9,128 200.4,95 199.6,95" fill="#FF9F0A" filter="url(#master-amber-glow)" />
+                                                    <line x1="200" y1="124" x2="200" y2="96" stroke="#FFE0A3" stroke-width="0.9" stroke-linecap="round" />
+                                                </g>
+                                                <path d="M 30 228 L 132 228 L 140 234 L 260 234 L 268 228 L 370 228 L 370 274 L 30 274 Z" fill="#13151A" stroke="#262A34" stroke-width="1" />
+                                                <path d="M 30 229 L 132 229 L 140 235 L 260 235 L 268 229 L 370 229" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+                                                <g font-family="'JetBrains Mono', monospace" fill="#5D6472" font-size="8.5" font-weight="600">
+                                                    <text x="44" y="260" letter-spacing="0.5">M42100</text>
+                                                    <text x="200" y="255" text-anchor="middle" font-size="7.5" letter-spacing="2" fill="#4D5360">HOMETHEATERX · 5.1</text>
+                                                    <text x="310" y="260" text-anchor="end">1.5</text>
+                                                </g>
+                                                <g stroke="#5D6472" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="278" y1="257" x2="288" y2="257" />
+                                                    <line x1="319" y1="260" x2="329" y2="260" />
+                                                    <line x1="324" y1="251" x2="324" y2="260" />
+                                                    <rect x="336" y="251" width="9" height="9" rx="1" />
+                                                    <circle cx="340.5" cy="255.5" r="2" />
+                                                    <path d="M 351 259 L 351 253 C 351 251 357 251 357 253 L 357 259" />
+                                                </g>
+                                                <rect x="30" y="30" width="340" height="244" fill="url(#master-glass-shine)" pointer-events="none" />
+                                                <rect x="30" y="30" width="340" height="244" rx="10" fill="none" stroke="#000000" stroke-opacity="0.65" stroke-width="4" pointer-events="none" />
+                                            </g>
+                                            <g transform="translate(200, 322)">
+                                                <circle cx="0" cy="0" r="20" fill="#0B0C10" stroke="#252933" stroke-width="1.2" />
+                                                <circle cx="0" cy="0" r="16" fill="url(#master-screw-grad)" stroke="#2F3440" stroke-width="1" />
+                                                <rect x="-2.2" y="-14" width="4.4" height="28" rx="1.5" fill="#090A0D" transform="rotate(-24)" />
+                                                <line x1="-1.8" y1="-13" x2="-1.8" y2="13" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.8" transform="rotate(-24)" />
+                                                <path d="M -22 24 A 30 30 0 0 0 22 24" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" />
+                                                <polyline points="-18,21 -23,24 -19,28" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                <polyline points="18,21 23,24 19,28" fill="none" stroke="#4D5361" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                            </g>
+                                        </svg>
+                                        <div class="flex flex-col font-mono text-left min-w-0">
+                                            <span class="text-[8px] font-bold tracking-widest text-amber-500/90 uppercase">MASTER · 5.1 OUT</span>
+                                            <span id="meter-master-val" class="text-sm font-black text-zinc-100 leading-tight mt-0.5">-INF dB</span>
+                                            <span id="meter-master-state" class="text-[7.5px] text-zinc-500 uppercase tracking-wider mt-0.5">OUTPUT STANDBY</span>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <!-- Song Title & Artist -->
-                                <div class="flex flex-col min-w-0">
-                                    <span id="player-title"
-                                        class="text-[13px] font-bold text-zinc-100 truncate tracking-wide leading-tight">No
-                                        Active Media</span>
-                                    <span id="player-artist"
-                                        class="text-[10px] text-zinc-400 font-mono truncate leading-normal mt-0.5">Play
-                                        audio on Windows</span>
-                                </div>
-
-                                <!-- Studio Matrix Tag -->
-                                <div
-                                    class="flex items-center gap-1.5 font-mono text-[7.5px] text-zinc-550 uppercase tracking-widest">
-                                    <span class="text-amber-500 font-bold">5.1</span>
-                                    <span>SURROUND ACOUSTIC STREAM</span>
-                                </div>
                             </div>
 
-                            <!-- Right: Sleek Floating Glassmorphic Transport Controls -->
-                            <div
-                                class="flex items-center gap-1.5 flex-shrink-0 bg-zinc-950/70 p-1.5 rounded-2xl border border-white/10 shadow-md backdrop-blur-md">
-                                <button id="player-prev-btn"
-                                    class="w-8 h-8 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
-                                    title="Previous Track">
-                                    <i class="fa-solid fa-backward-step text-[11px]"></i>
-                                </button>
-                                <button id="player-play-btn"
-                                    class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-400 hover:brightness-110 text-black shadow-lg shadow-amber-500/25 flex items-center justify-center transition-all cursor-pointer"
-                                    title="Play / Pause">
-                                    <i id="player-play-icon" class="fa-solid fa-play text-xs ml-0.5"></i>
-                                </button>
-                                <button id="player-next-btn"
-                                    class="w-8 h-8 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
-                                    title="Next Track">
-                                    <i class="fa-solid fa-forward-step text-[11px]"></i>
-                                </button>
+                            <!-- Hover Prev/Next Slide Arrows -->
+                            <button id="player-slide-prev" type="button"
+                                class="player-slide-arrow absolute left-1 top-1/2 -translate-y-1/2 z-30 w-5 h-9 rounded-lg bg-black/55 hover:bg-amber-500/20 border border-white/10 text-zinc-400 hover:text-amber-400 flex items-center justify-center cursor-pointer backdrop-blur-md"
+                                title="Previous panel (Media Player)">
+                                <i class="fa-solid fa-chevron-left text-[9px]"></i>
+                            </button>
+                            <button id="player-slide-next" type="button"
+                                class="player-slide-arrow absolute right-1 top-1/2 -translate-y-1/2 z-30 w-5 h-9 rounded-lg bg-black/55 hover:bg-amber-500/20 border border-white/10 text-zinc-400 hover:text-amber-400 flex items-center justify-center cursor-pointer backdrop-blur-md"
+                                title="Next panel (Analog Meters)">
+                                <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                            </button>
+
+                            <!-- Slide Indicator Dots -->
+                            <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
+                                <button type="button" class="player-slide-dot is-active" data-slide="0" aria-label="Show Media Player"></button>
+                                <button type="button" class="player-slide-dot" data-slide="1" aria-label="Show Analog Meters"></button>
                             </div>
                         </div>
 
@@ -2279,41 +3565,6 @@
                     </button>
                 </div>
 
-                <!-- ChatGPT / MCP connection -->
-                <section class="bg-zinc-950/40 border border-zinc-900 rounded-2xl px-5 py-4" aria-labelledby="mcp-heading">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 id="mcp-heading" class="text-xs font-bold text-white uppercase tracking-wider">ChatGPT Audio Control</h2>
-                        <span id="mcp-connection-state" class="text-[10px] text-amber-400">Not configured</span>
-                    </div>
-                    <p class="text-[11px] text-zinc-400 mt-2">Control volume, mute and sound profiles through your HomeTheaterX MCP connection.</p>
-                    <label for="mcp-public-url" class="block text-[11px] text-zinc-300 mt-4 mb-2">Public HTTPS MCP URL</label>
-                    <input id="mcp-public-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://your-server.example/mcp"
-                        class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" aria-describedby="mcp-url-help" />
-                    <p id="mcp-url-help" class="text-[10px] text-zinc-400 mt-2">Paste the address from your authenticated gateway. Saving it does not start a server or connect ChatGPT.</p>
-                    <div class="flex flex-wrap gap-2 mt-3">
-                        <button id="mcp-save-url" type="button" class="bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg px-3 py-2 text-xs">Save URL</button>
-                        <button id="mcp-copy-url" type="button" disabled class="bg-amber-500 text-black rounded-lg px-3 py-2 text-xs disabled:opacity-40">Copy connection link</button>
-                    </div>
-                    <p id="mcp-feedback" role="status" aria-live="polite" class="text-[11px] text-zinc-300 mt-2"></p>
-                    <div class="mt-3 flex flex-wrap gap-2 items-center">
-                        <button id="mcp-show-key" type="button" class="bg-zinc-800 text-white rounded-lg px-3 py-2 text-xs">Show pairing key</button>
-                        <input id="mcp-pairing-key" type="password" readonly autocomplete="off" aria-label="Private pairing key"
-                            class="hidden flex-1 min-w-0 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
-                    </div>
-                    <p class="text-[10px] text-zinc-400 mt-2">Pairing key is available on this laptop only. Enter it on the HomeTheaterX approval page when ChatGPT asks you to sign in.</p>
-                    <details class="mt-3 text-[11px] text-zinc-400">
-                        <summary class="cursor-pointer text-zinc-200">How to connect and sign in</summary>
-                        <ol class="list-decimal pl-5 space-y-2 mt-3">
-                            <li>Run the HomeTheaterX MCP companion on this laptop.</li>
-                            <li>Start the HTTPS tunnel and OAuth companion using Start-ChatGPT-MCP.ps1. Save the generated HTTPS MCP URL here.</li>
-                            <li>In ChatGPT Plugins, add a custom MCP server, paste the copied URL, and choose OAuth. Approve using the pairing key from this laptop.</li>
-                            <li>Alternatively, select a configured OpenAI Secure MCP Tunnel in ChatGPT. That connection uses its tunnel ID, not this URL field.</li>
-                            <li>Test audio status first. Keep the laptop awake and HomeTheaterX running. Account and mobile availability may vary.</li>
-                        </ol>
-                        <p class="mt-3">OAuth mode requires pairing approval and protects every audio-control tool. Test tunnel links change after a restart.</p>
-                    </details>
-                </section>
-
                 <!-- AV Receiver Hardware Profile -->
                 <section class="bg-zinc-950/40 border border-zinc-900 rounded-2xl px-5 py-4" aria-labelledby="receiver-profile-heading">
                     <div class="flex items-center justify-between gap-3 mb-2">
@@ -2385,7 +3636,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <p class="text-xs font-bold text-white uppercase tracking-wider">Software Updates</p>
-                                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400">v2.0.0</span>
+                                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400">v5.0.0</span>
                             </div>
                             <p id="update-status-label" class="text-[9px] text-zinc-500 tracking-widest mt-1 uppercase">Repository: ChamathSadaru/HomeTheaterX-V2</p>
                         </div>

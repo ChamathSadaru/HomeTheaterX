@@ -1,6 +1,5 @@
 // Main Coordinator / Bootstrap Module
 import { apiGet, apiPost, showToast } from './api.js';
-import { initMcpSettings } from './mcp_settings.js';
 import { BassEnvelope } from './bass_animation.js';
 import { state, ids, channelIndexMap, setUserDragging, lockPollFor } from './state.js';
 import { initOscilloscope, visualizerState } from './visualizer.js';
@@ -9,6 +8,7 @@ import { initWebSocket, sendWsMessage, isWsConnected } from './ws.js';
 import { initUpdater } from './updater.js';
 import { initBluetooth } from './bluetooth.js';
 import { initChannelScopes, setupAllHighDpiCanvases } from './channel_scopes.js';
+import { initPlayerCarouselAndMeters } from './analog_meters.js';
 import {
   initDdlToggle,
   initEightdRotation,
@@ -661,6 +661,7 @@ async function updateAppStatus() {
   });
 
   updateAllFadersUI();
+  syncTopologyIfNeeded(isStereo, data.active_device);
 
   if (data.solo) {
     const changed = data.solo.active !== state.solo.active || data.solo.channel !== state.solo.channel;
@@ -968,52 +969,63 @@ export function setStageWatermark(modeText, modeClass, force = false, isScroll =
   watermark.classList.remove("wm-animating", "dvd-scroll");
   void watermark.offsetWidth; // Force CSS reflow to cleanly restart keyframe animations
 
-  const chars = Array.from(modeText);
+  // Detect complex scripts (Sinhala, Tamil, Devanagari, Arabic) so text shaping
+  // (vowel signs, virama, ZWJ conjuncts like යංශය/රකාරාංශය) is never broken by per-char spans.
+  const hasComplexScript = /[\u0D80-\u0DFF\u0B80-\u0BFF\u0900-\u097F\u0600-\u06FF]/.test(modeText);
+
+  // Split into grapheme clusters when supported so combining marks stay attached
+  const splitGraphemes = (text) => {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (s) => s.segment);
+    }
+    return Array.from(text);
+  };
+
+  const chars = splitGraphemes(modeText);
   const totalChars = chars.length;
 
   // Consistent typography locked to exact Image 2 proportion (never overflows on maximized screens)
   const fontClasses = "text-6xl sm:text-7xl md:text-[92px]";
+  const trackingClass = hasComplexScript ? "tracking-normal is-complex-script" : "tracking-[0.12em]";
 
   const isDvdScrollMode = isScroll || modeClass === "mode-song";
 
   if (isDvdScrollMode) {
-    // DVD Player Style Horizontal Marquee Scroll
+    // DVD Player Style Horizontal Marquee Scroll — render full text node so complex scripts shape cleanly
     const scrollDuration = Math.min(14.0, Math.max(9.5, totalChars * 0.45));
     watermark.style.setProperty("--scroll-duration", `${scrollDuration}s`);
-    watermark.className = `stage-watermark-stroke ${modeClass} dvd-scroll ${fontClasses} font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center`;
-    watermark.innerHTML = "";
-
-    chars.forEach((char) => {
-      const span = document.createElement("span");
-      span.className = "wm-char" + (char === " " ? " wm-space" : "");
-      if (char === " ") {
-        span.innerHTML = "&nbsp;";
-      } else {
-        span.textContent = char;
-      }
-      watermark.appendChild(span);
-    });
+    watermark.className = `stage-watermark-stroke ${modeClass} dvd-scroll ${fontClasses} font-black ${trackingClass} uppercase leading-none inline-flex items-center justify-center`;
+    watermark.textContent = modeText;
 
     // Schedule next marquee rotation after DVD scroll finishes + 5.5s clean soundstage rest
     scheduleNextStageScreen(Math.round((scrollDuration + 5.5) * 1000));
 
   } else {
     // Standard Cinematic Sequence (Intro Cascade + ~3s Hold + Slow Outro Dissolve Wave)
-    watermark.className = `stage-watermark-stroke ${modeClass} wm-animating ${fontClasses} font-black tracking-[0.12em] uppercase leading-none inline-flex items-center justify-center`;
+    watermark.className = `stage-watermark-stroke ${modeClass} wm-animating ${fontClasses} font-black ${trackingClass} uppercase leading-none inline-flex items-center justify-center`;
     watermark.innerHTML = "";
 
-    chars.forEach((char, idx) => {
+    if (hasComplexScript) {
       const span = document.createElement("span");
-      span.className = "wm-char" + (char === " " ? " wm-space" : "");
-      if (char === " ") {
-        span.innerHTML = "&nbsp;";
-      } else {
-        span.textContent = char;
-      }
-      span.style.setProperty("--char-index", idx);
-      span.style.setProperty("--total-chars", totalChars);
+      span.className = "wm-char";
+      span.textContent = modeText;
+      span.style.setProperty("--char-index", 0);
+      span.style.setProperty("--total-chars", 1);
       watermark.appendChild(span);
-    });
+    } else {
+      chars.forEach((char, idx) => {
+        const span = document.createElement("span");
+        span.className = "wm-char" + (char === " " ? " wm-space" : "");
+        if (char === " ") {
+          span.innerHTML = "&nbsp;";
+        } else {
+          span.textContent = char;
+        }
+        span.style.setProperty("--char-index", idx);
+        span.style.setProperty("--total-chars", totalChars);
+        watermark.appendChild(span);
+      });
+    }
 
     // Schedule next marquee rotation after 4.6s animation + 0.6s pause (~5.2s)
     scheduleNextStageScreen(5200);
@@ -1404,6 +1416,10 @@ function animateSpeakerPulses(now = performance.now()) {
         }
       }
     });
+
+    if (state.channelCount <= 2 && state.maudioDualMode) {
+      updateDualRigPulses(now, measuredBass, peak);
+    }
   } else {
     currentBassGlow = 0.0;
     const neonRing = document.getElementById("subwoofer-neon-ring");
@@ -1436,8 +1452,117 @@ function animateSpeakerPulses(now = performance.now()) {
         glowLight.style.transform = 'scale(0.8)';
       }
     });
+
+    if (state.channelCount <= 2 && state.maudioDualMode) {
+      resetDualRigPulses();
+    }
   }
   requestAnimationFrame(animateSpeakerPulses);
+}
+
+function updateDualRigPulses(now, measuredBass, peak) {
+  const volL = (state.volumes["towerL"] ?? 80) / 100;
+  const volR = (state.volumes["towerR"] ?? 80) / 100;
+  const peakL = Math.max(state.channelPeaks["towerL"] || 0.0, peak > 0.03 ? peak * 0.35 : 0.0);
+  const peakR = Math.max(state.channelPeaks["towerR"] || 0.0, peak > 0.03 ? peak * 0.35 : 0.0);
+
+  const vfdTop = document.getElementById("dual-vfd-top");
+  const vfdBot = document.getElementById("dual-vfd-bot");
+  if (vfdTop) vfdTop.textContent = (state.isSystemMuted || volL === 0) ? "MUTE" : "AUX 1";
+  if (vfdBot) vfdBot.textContent = (state.isSystemMuted || volR === 0) ? "MUTE" : "AUX 2";
+
+  const towers = [
+    { key: "towerL1", vol: volL, chPeak: peakL },
+    { key: "towerL2", vol: volL, chPeak: peakL },
+    { key: "towerR1", vol: volR, chPeak: peakR },
+    { key: "towerR2", vol: volR, chPeak: peakR }
+  ];
+
+  towers.forEach(({ key, vol, chPeak }) => {
+    const wrapper = document.getElementById(`dual-wrapper-${key}`);
+    if (wrapper) wrapper.style.transform = `scale(${(1 + chPeak * vol * 0.05).toFixed(4)})`;
+    const cone = document.getElementById(`dual-cone-${key}`);
+    if (cone) cone.style.transform = `scale(${(1 + vol * 0.16 * chPeak).toFixed(3)})`;
+    const glow = document.getElementById(`dual-glow-${key}`);
+    if (glow) {
+      if (vol === 0 || chPeak < 0.008) {
+        glow.style.opacity = "0.05";
+        glow.style.transform = "scale(0.85)";
+      } else {
+        glow.style.opacity = Math.min(1.0, vol * 0.3 + chPeak * 0.7 * vol).toFixed(2);
+        glow.style.transform = `scale(${(0.85 + vol * 0.3 + chPeak * 0.2).toFixed(2)})`;
+      }
+    }
+  });
+
+  const subs = [
+    { side: "L", vol: volL },
+    { side: "R", vol: volR }
+  ];
+
+  subs.forEach(({ side, vol }) => {
+    const bassEff = currentBassGlow * vol;
+    const wrapper = document.getElementById(`dual-wrapper-sub${side}`);
+    if (wrapper) {
+      const scale = 1 + bassEff * 0.012;
+      const strength = currentBassGlow > 0.008 ? bassEff : 0;
+      const x = Math.sin(now * 0.075) * strength * 1.4;
+      const y = Math.sin(now * 0.093) * strength * 0.65;
+      const tilt = Math.sin(now * 0.061) * strength * 0.35;
+      wrapper.style.transform = `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) rotate(${tilt.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+    }
+    const cone = document.getElementById(`dual-cone-sub${side}`);
+    if (cone) cone.style.transform = `scale(${(1 + vol * 0.10 * currentBassGlow).toFixed(3)})`;
+    const neon = document.getElementById(`dual-sub-neon-${side}`);
+    if (neon) {
+      neon.setAttribute("stroke-width", (bassEff * 4.2).toFixed(1));
+      neon.setAttribute("opacity", (bassEff * 0.98).toFixed(2));
+    }
+    const r1 = document.getElementById(`dual-ripple-${side}1`);
+    const r2 = document.getElementById(`dual-ripple-${side}2`);
+    if (r1) {
+      r1.setAttribute("opacity", (measuredBass.kick * vol * 0.92).toFixed(2));
+      r1.setAttribute("transform", `translate(0, ${(measuredBass.kick * vol * 10).toFixed(2)})`);
+    }
+    if (r2) {
+      r2.setAttribute("opacity", (measuredBass.kick * vol * 0.75).toFixed(2));
+      r2.setAttribute("transform", `translate(0, ${(measuredBass.kick * vol * 18).toFixed(2)})`);
+    }
+  });
+}
+
+function resetDualRigPulses() {
+  const vfdTop = document.getElementById("dual-vfd-top");
+  const vfdBot = document.getElementById("dual-vfd-bot");
+  if (vfdTop) vfdTop.textContent = "MUTE";
+  if (vfdBot) vfdBot.textContent = "MUTE";
+
+  ["towerL1", "towerL2", "towerR1", "towerR2", "subL", "subR"].forEach(key => {
+    const wrapper = document.getElementById(`dual-wrapper-${key}`);
+    if (wrapper) wrapper.style.transform = "scale(1)";
+    const cone = document.getElementById(`dual-cone-${key}`);
+    if (cone) cone.style.transform = "";
+    const glow = document.getElementById(`dual-glow-${key}`);
+    if (glow) {
+      glow.style.opacity = "0";
+      glow.style.transform = "scale(0.8)";
+    }
+  });
+
+  ["L", "R"].forEach(side => {
+    const neon = document.getElementById(`dual-sub-neon-${side}`);
+    if (neon) {
+      neon.setAttribute("stroke-width", "0");
+      neon.setAttribute("opacity", "0");
+    }
+    ["1", "2"].forEach(n => {
+      const ripple = document.getElementById(`dual-ripple-${side}${n}`);
+      if (ripple) {
+        ripple.setAttribute("opacity", "0");
+        ripple.setAttribute("transform", "translate(0, 0)");
+      }
+    });
+  });
 }
 
 // Speaker click-and-hold glow handlers
@@ -1479,7 +1604,6 @@ function setToggleUI(btnId, knobId, active) {
 }
 
 async function initAppSettings() {
-  await initMcpSettings();
   const data = await apiGet("/api/settings");
   if (data && data.status === "success") {
     state.settings = data.settings || state.settings;
@@ -1710,9 +1834,44 @@ function initTabsNavigation() {
   });
 }
 
+let lastAppliedTopologyKey = null;
+
+function syncTopologyIfNeeded(isStereo, deviceName) {
+  const key = isStereo ? (state.maudioDualMode ? "stereo-dual" : "stereo-simple") : "surround-51";
+  if (key !== lastAppliedTopologyKey) {
+    applyDeviceTopology(isStereo, deviceName);
+  } else {
+    updateMaudioButtonUI();
+  }
+}
+
+export function updateMaudioButtonUI() {
+  const btn = document.getElementById("maudio-mode-btn");
+  if (!btn) return;
+  const isStereo = state.channelCount <= 2;
+
+  if (!isStereo) {
+    btn.classList.remove("maudio-active");
+    btn.classList.add("maudio-stereo-disabled");
+    btn.title = "M-Audio Dual Rig Layout (Available in Stereo 2.0 Mode only)";
+    return;
+  }
+
+  btn.classList.remove("maudio-stereo-disabled");
+  if (state.maudioDualMode) {
+    btn.classList.add("maudio-active");
+    btn.title = "M-Audio Dual Rig Active — Click to return to Standard Stereo";
+  } else {
+    btn.classList.remove("maudio-active");
+    btn.title = "Switch to M-Audio Dual Home Theater Rig Layout (4 Towers + 2 Subs + Dual Receivers)";
+  }
+}
+
 export function applyDeviceTopology(isStereo, deviceName) {
   state.channelCount = isStereo ? 2 : 6;
   if (deviceName) state.currentDeviceName = deviceName;
+  lastAppliedTopologyKey = isStereo ? (state.maudioDualMode ? "stereo-dual" : "stereo-simple") : "surround-51";
+  updateMaudioButtonUI();
 
   const surroundL = document.getElementById("card-surroundL");
   const sub = document.getElementById("card-subwoofer");
@@ -1721,6 +1880,7 @@ export function applyDeviceTopology(isStereo, deviceName) {
   const towerL = document.getElementById("card-towerL");
   const towerR = document.getElementById("card-towerR");
   const grid = document.getElementById("speakers-grid");
+  const dualStage = document.getElementById("maudio-dual-stage");
 
   const lblStage = document.getElementById("lbl-stage-monitor");
   const lblTowerL = document.getElementById("lbl-towerL");
@@ -1734,15 +1894,33 @@ export function applyDeviceTopology(isStereo, deviceName) {
     if (center) center.classList.add("hidden");
     if (surroundR) surroundR.classList.add("hidden");
 
-    // Re-layout grid into a centered stereo pair
-    if (grid) {
-      grid.className = "relative z-10 w-full flex justify-center items-end gap-16 max-w-2xl mx-auto transition-all duration-300";
-    }
+    if (state.maudioDualMode && dualStage) {
+      if (grid) {
+        grid.classList.add("hidden");
+        grid.classList.remove("flex", "grid");
+      }
+      dualStage.classList.remove("hidden");
+      dualStage.classList.add("flex");
 
-    if (lblStage) lblStage.innerText = "Acoustic Stage Monitor (Stereo 2.0)";
-    if (lblTowerL) lblTowerL.innerText = "Left (L)";
-    if (lblTowerR) lblTowerR.innerText = "Right (R)";
-    if (sysMode) sysMode.innerText = "Stereo 2.0 Mode";
+      if (lblStage) lblStage.innerText = "Acoustic Stage Monitor (M-Audio Dual 2.1 Rig)";
+      if (sysMode) sysMode.innerText = "M-Audio Dual Stereo Rig";
+      setStageWatermark("M-AUDIO DUAL", "mode-stereo");
+    } else {
+      if (dualStage) {
+        dualStage.classList.add("hidden");
+        dualStage.classList.remove("flex");
+      }
+      // Re-layout grid into a centered stereo pair
+      if (grid) {
+        grid.className = "relative z-10 w-full flex justify-center items-end gap-16 max-w-2xl mx-auto transition-all duration-300";
+      }
+
+      if (lblStage) lblStage.innerText = "Acoustic Stage Monitor (Stereo 2.0)";
+      if (lblTowerL) lblTowerL.innerText = "Left (L)";
+      if (lblTowerR) lblTowerR.innerText = "Right (R)";
+      if (sysMode) sysMode.innerText = "Stereo 2.0 Mode";
+      setStageWatermark("STEREO 2.0", "mode-stereo");
+    }
 
     // Disable Dolby button & kill animations
     const ddlBtn = document.getElementById("ddl-btn");
@@ -1753,16 +1931,20 @@ export function applyDeviceTopology(isStereo, deviceName) {
       ddlBtn.title = "Dolby Digital Live (Unavailable for Stereo/Headphones)";
     }
 
-    setStageWatermark("STEREO 2.0", "mode-stereo");
-
     const badge = document.getElementById("badge-stream-mode");
     if (badge) {
-      badge.innerText = "STEREO 2.0";
+      badge.innerText = state.maudioDualMode ? "M-AUDIO DUAL 2.1" : "STEREO 2.0";
       badge.className = "hidden px-2 py-0.5 rounded-full text-[8px] font-mono font-bold tracking-wider uppercase border transition-all duration-300 bg-zinc-800/80 text-zinc-400 border-zinc-700 cursor-default";
       badge.title = "Hardware Output: Stereo 2.0 (Headphones/Laptop Speakers)";
     }
 
   } else {
+    // Always restore standard 6-speaker stage when switching back to 5.1 Surround
+    if (dualStage) {
+      dualStage.classList.add("hidden");
+      dualStage.classList.remove("flex");
+    }
+
     // Reveal all 6 speakers
     if (surroundL) surroundL.classList.remove("hidden");
     if (sub) sub.classList.remove("hidden");
@@ -1795,6 +1977,62 @@ export function applyDeviceTopology(isStereo, deviceName) {
       }
     }
   }
+}
+
+function initMaudioDualMode() {
+  const mBtn = document.getElementById("maudio-mode-btn");
+  if (mBtn) {
+    mBtn.addEventListener("click", () => {
+      if (state.channelCount > 2) {
+        showToast(
+          "Stereo Mode Required",
+          "Switch to a Stereo (2.0) output device to enable the M-Audio Dual Home Theater layout.",
+          "brand-amber"
+        );
+        return;
+      }
+
+      state.maudioDualMode = !state.maudioDualMode;
+      localStorage.setItem("maudio_dual_stereo_mode", state.maudioDualMode ? "true" : "false");
+      applyDeviceTopology(true, state.currentDeviceName);
+      updateAllFadersUI();
+      showToast(
+        state.maudioDualMode ? "M-Audio Dual Rig Active" : "Standard Stereo View",
+        state.maudioDualMode
+          ? "Dual Samsung Receivers + M-Audio Splitter + 4 Towers & 2 Subwoofers engaged."
+          : "Switched back to standard 2-speaker stereo view.",
+        state.maudioDualMode ? "amber" : "brand-blue"
+      );
+    });
+  }
+
+  [
+    { side: "L", id: "towerL" },
+    { side: "R", id: "towerR" }
+  ].forEach(({ side, id }) => {
+    const dualSlider = document.getElementById(`dual-slider-${side}`);
+    if (dualSlider) {
+      dualSlider.addEventListener("input", (e) => {
+        setUserDragging();
+        const value = parseInt(e.target.value, 10);
+        state.volumes[id] = value;
+        const mainSlider = document.getElementById(`slider-${id}`);
+        if (mainSlider) mainSlider.value = value;
+        updateFaderUI(id, value);
+        sendChannelVolume(channelIndexMap[id], value);
+        saveUserPreset();
+      });
+    }
+
+    const dualMute = document.getElementById(`dual-mute-${side}`);
+    if (dualMute) {
+      dualMute.addEventListener("click", () => {
+        document.getElementById(`mute-chan-${id}`)?.click();
+      });
+    }
+  });
+
+  updateMaudioButtonUI();
 }
 
 function initWindowsAudioSync() {
@@ -1993,6 +2231,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }, 600);
 
   initOscilloscope();
+  initPlayerCarouselAndMeters();
   animateSpeakerPulses();
   refreshDevices();
   updateAppStatus();
@@ -2191,6 +2430,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSpeakerSoloHandlers();
   initSpeakerGlowHandlers();
   initEightdRotation();
+  initMaudioDualMode();
   initDdlToggle();
   initSubwooferLockOverlay();
   initAppSettings();

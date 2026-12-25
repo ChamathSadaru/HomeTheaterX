@@ -8,23 +8,23 @@
   "receiver_model": "HT-F453RK/XL",
   "receiver_watts": 1000,
   "calibration_enabled": false,
-  "calibration_focus_x": 200,
-  "calibration_focus_y": 239.00735294117646,
+  "calibration_focus_x": 198.8235294117647,
+  "calibration_focus_y": 201.36029411764707,
   "calibration_delays": {
-    "towerL": 16,
-    "towerR": 16,
-    "center": 13,
-    "subwoofer": 18,
-    "surroundL": 0,
-    "surroundR": 0
+    "towerL": 5,
+    "towerR": 6,
+    "center": 0,
+    "subwoofer": 6,
+    "surroundL": 7,
+    "surroundR": 8
   },
   "calibration_gains": {
-    "towerL": -0.2,
-    "towerR": -0.2,
-    "center": -0.6,
-    "subwoofer": -0.0,
-    "surroundL": -2.5,
-    "surroundR": -2.5
+    "towerL": -0.4,
+    "towerR": -0.3,
+    "center": -1.3,
+    "subwoofer": -0.3,
+    "surroundL": -0.1,
+    "surroundR": -0.0
   },
   "calibration_eq": {
     "bass": 2.0,
@@ -34,7 +34,7 @@
   "calibration_mode": "sweetspot",
   "active_preset": null,
   "preset_prev_state": {
-    "ddl": false,
+    "ddl": true,
     "eightd": false,
     "sixteend": false,
     "calibration": false
@@ -43,7 +43,7 @@
   "user_preset_channels": {
     "surroundL": 100,
     "towerL": 100,
-    "subwoofer": 100,
+    "subwoofer": 0,
     "center": 100,
     "towerR": 100,
     "surroundR": 100
@@ -140,6 +140,5 @@
       "master": null
     }
   },
-  "ddl_active": true,
-  "mcp_public_url": "https://exciting-dispatched-nascar-advisors.trycloudflare.com/mcp"
+  "ddl_active": true
 }

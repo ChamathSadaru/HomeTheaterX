@@ -67,6 +67,7 @@ export const state = {
 
   bassManagementActive: false,
   ddlActive: false,
+  maudioDualMode: localStorage.getItem("maudio_dual_stereo_mode") === "true",
 
   // Settings toggles
   settings: {

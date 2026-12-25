@@ -296,6 +296,8 @@ imports:
  &#8226;   <a href="#operator">operator</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#posixpath">posixpath</a>
+ &#8226;   <a href="#pyaudiowpatch">pyaudiowpatch</a>
+ &#8226;   <a href="#pyaudiowpatch.__main__">pyaudiowpatch.__main__</a>
  &#8226;   <a href="#pycaw">pycaw</a>
  &#8226;   <a href="#pycaw.pycaw">pycaw.pycaw</a>
  &#8226;   <a href="#pyi_rth__tkinter.py">pyi_rth__tkinter.py</a>
@@ -4679,6 +4681,16 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="_portaudiowpatch"></a>
+  <tt>_portaudiowpatch</tt> <span class="moduletype"><tt>C:\Users\chama\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\_portaudiowpatch.cp314-win_amd64.pyd</tt></span>  <div class="import">
+imported by:
+    <a href="#pyaudiowpatch">pyaudiowpatch</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="_posixshmem"></a>
   <a target="code" href="" type="text/plain"><tt>_posixshmem</tt></a>
 <span class="moduletype">MissingModule</span>  <div class="import">
@@ -7128,10 +7140,9 @@ imports:
  &#8226;   <a href="#config_manager">config_manager</a>
  &#8226;   <a href="#ctypes">ctypes</a>
  &#8226;   <a href="#ctypes.wintypes">ctypes.wintypes</a>
- &#8226;   <a href="#math">math</a>
- &#8226;   <a href="#numpy">numpy</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#pycaw.pycaw">pycaw.pycaw</a>
+ &#8226;   <a href="#services.startup_audio">services.startup_audio</a>
  &#8226;   <a href="#services.tone_generator">services.tone_generator</a>
  &#8226;   <a href="#threading">threading</a>
  &#8226;   <a href="#time">time</a>
@@ -16396,6 +16407,7 @@ imported by:
  &#8226;   <a href="#_strptime">_strptime</a>
  &#8226;   <a href="#calendar">calendar</a>
  &#8226;   <a href="#gettext">gettext</a>
+ &#8226;   <a href="#pyaudiowpatch">pyaudiowpatch</a>
  &#8226;   <a href="#pywinauto.application">pywinauto.application</a>
  &#8226;   <a href="#pywinauto.base_wrapper">pywinauto.base_wrapper</a>
  &#8226;   <a href="#pywinauto.controls.common_controls">pywinauto.controls.common_controls</a>
@@ -16588,7 +16600,6 @@ imported by:
  &#8226;   <a href="#_pydecimal">_pydecimal</a>
  &#8226;   <a href="#asyncio.tasks">asyncio.tasks</a>
  &#8226;   <a href="#asyncio.windows_events">asyncio.windows_events</a>
- &#8226;   <a href="#audio_backend">audio_backend</a>
  &#8226;   <a href="#fractions">fractions</a>
  &#8226;   <a href="#numpy._core._internal">numpy._core._internal</a>
  &#8226;   <a href="#numpy._core.fromnumeric">numpy._core.fromnumeric</a>
@@ -16600,6 +16611,7 @@ imported by:
  &#8226;   <a href="#reprlib">reprlib</a>
  &#8226;   <a href="#selectors">selectors</a>
  &#8226;   <a href="#services.api_handler">services.api_handler</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#setuptools._vendor.more_itertools.more">setuptools._vendor.more_itertools.more</a>
  &#8226;   <a href="#setuptools._vendor.more_itertools.recipes">setuptools._vendor.more_itertools.recipes</a>
  &#8226;   <a href="#statistics">statistics</a>
@@ -17850,8 +17862,7 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#audio_backend">audio_backend</a>
- &#8226;   <a href="#comtypes._npsupport">comtypes._npsupport</a>
+    <a href="#comtypes._npsupport">comtypes._npsupport</a>
  &#8226;   <a href="#numpy">numpy</a>
  &#8226;   <a href="#numpy.__config__">numpy.__config__</a>
  &#8226;   <a href="#numpy._array_api_info">numpy._array_api_info</a>
@@ -17936,6 +17947,7 @@ imported by:
  &#8226;   <a href="#numpy.testing.overrides">numpy.testing.overrides</a>
  &#8226;   <a href="#numpy.typing">numpy.typing</a>
  &#8226;   <a href="#numpy.version">numpy.version</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#services.tone_generator">services.tone_generator</a>
  &#8226;   <a href="#sounddevice">sounddevice</a>
  &#8226;   <a href="#web_server.py">web_server.py</a>
@@ -25512,6 +25524,43 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="pyaudiowpatch"></a>
+  <a target="code" href="///C:/Users/chama/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/pyaudiowpatch/__init__.py" type="text/plain"><tt>pyaudiowpatch</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#_portaudiowpatch">_portaudiowpatch</a>
+ &#8226;   <a href="#locale">locale</a>
+ &#8226;   <a href="#pyaudiowpatch">pyaudiowpatch</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#pyaudiowpatch">pyaudiowpatch</a>
+ &#8226;   <a href="#pyaudiowpatch.__main__">pyaudiowpatch.__main__</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
+ &#8226;   <a href="#web_server.py">web_server.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="pyaudiowpatch.__main__"></a>
+  <a target="code" href="///C:/Users/chama/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/pyaudiowpatch/__main__.py" type="text/plain"><tt>pyaudiowpatch.__main__</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#pyaudiowpatch">pyaudiowpatch</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#web_server.py">web_server.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="pycaw"></a>
   <a target="code" href="///C:/Users/chama/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/pycaw/__init__.py" type="text/plain"><tt>pycaw</tt></a>
 <span class="moduletype">Package</span>  <div class="import">
@@ -27639,6 +27688,7 @@ imported by:
  &#8226;   <a href="#multiprocessing.managers">multiprocessing.managers</a>
  &#8226;   <a href="#multiprocessing.pool">multiprocessing.pool</a>
  &#8226;   <a href="#multiprocessing.queues">multiprocessing.queues</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#setuptools._vendor.more_itertools.more">setuptools._vendor.more_itertools.more</a>
  &#8226;   <a href="#six.moves.queue">six.moves.queue</a>
  &#8226;   <a href="#websockets.sync.messages">websockets.sync.messages</a>
@@ -28183,9 +28233,11 @@ imports:
 imported by:
     <a href="#services.api_handler">services.api_handler</a>
  &#8226;   <a href="#services.apo_service">services.apo_service</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#services.bluetooth_service">services.bluetooth_service</a>
  &#8226;   <a href="#services.dolby_service">services.dolby_service</a>
  &#8226;   <a href="#services.media_service">services.media_service</a>
+ &#8226;   <a href="#services.startup_audio">services.startup_audio</a>
  &#8226;   <a href="#services.tone_generator">services.tone_generator</a>
  &#8226;   <a href="#services.ui_service">services.ui_service</a>
  &#8226;   <a href="#services.update_service">services.update_service</a>
@@ -28248,6 +28300,28 @@ imported by:
     <a href="#services">services</a>
  &#8226;   <a href="#services.api_handler">services.api_handler</a>
  &#8226;   <a href="#web_server.py">web_server.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="services.bass_analyzer"></a>
+  <a target="code" href="///C:/Users/chama/Documents/WebProject/HomeTheaterX/services/bass_analyzer.py" type="text/plain"><tt>services.bass_analyzer</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#math">math</a>
+ &#8226;   <a href="#numpy">numpy</a>
+ &#8226;   <a href="#pyaudiowpatch">pyaudiowpatch</a>
+ &#8226;   <a href="#queue">queue</a>
+ &#8226;   <a href="#services">services</a>
+ &#8226;   <a href="#threading">threading</a>
+ &#8226;   <a href="#time">time</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#services.websocket_service">services.websocket_service</a>
 
   </div>
 
@@ -28317,6 +28391,24 @@ imported by:
     <a href="#services">services</a>
  &#8226;   <a href="#services.api_handler">services.api_handler</a>
  &#8226;   <a href="#services.websocket_service">services.websocket_service</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="services.startup_audio"></a>
+  <a target="code" href="///C:/Users/chama/Documents/WebProject/HomeTheaterX/services/startup_audio.py" type="text/plain"><tt>services.startup_audio</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#services">services</a>
+ &#8226;   <a href="#threading">threading</a>
+ &#8226;   <a href="#time">time</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#audio_backend">audio_backend</a>
 
   </div>
 
@@ -28410,6 +28502,7 @@ imports:
  &#8226;   <a href="#json">json</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#services">services</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#services.media_service">services.media_service</a>
  &#8226;   <a href="#threading">threading</a>
  &#8226;   <a href="#urllib.parse">urllib.parse</a>
@@ -33564,8 +33657,10 @@ imported by:
  &#8226;   <a href="#pywin.dialogs.status">pywin.dialogs.status</a>
  &#8226;   <a href="#queue">queue</a>
  &#8226;   <a href="#services.api_handler">services.api_handler</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#services.bluetooth_service">services.bluetooth_service</a>
  &#8226;   <a href="#services.dolby_service">services.dolby_service</a>
+ &#8226;   <a href="#services.startup_audio">services.startup_audio</a>
  &#8226;   <a href="#services.tone_generator">services.tone_generator</a>
  &#8226;   <a href="#services.ui_service">services.ui_service</a>
  &#8226;   <a href="#services.update_service">services.update_service</a>
@@ -33675,7 +33770,9 @@ imported by:
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#services.api_handler">services.api_handler</a>
  &#8226;   <a href="#services.apo_service">services.apo_service</a>
+ &#8226;   <a href="#services.bass_analyzer">services.bass_analyzer</a>
  &#8226;   <a href="#services.dolby_service">services.dolby_service</a>
+ &#8226;   <a href="#services.startup_audio">services.startup_audio</a>
  &#8226;   <a href="#services.update_service">services.update_service</a>
  &#8226;   <a href="#setuptools._vendor.backports.tarfile">setuptools._vendor.backports.tarfile</a>
  &#8226;   <a href="#setuptools._vendor.jaraco.functools">setuptools._vendor.jaraco.functools</a>
