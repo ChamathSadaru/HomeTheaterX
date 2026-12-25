@@ -1258,10 +1258,36 @@ export function updateStreamTopologyUI(mode) {
 }
 window.updateStreamTopologyUI = updateStreamTopologyUI;
 
+let _lastSleepState = null;
+let _speakerDomCache = null;
+let _speakerRafId = null;
+let _wasMutedReset = false;
+
+function _getSpeakerDomCache() {
+  if (_speakerDomCache) return _speakerDomCache;
+  const cache = {
+    neonRing: document.getElementById("subwoofer-neon-ring"),
+    airRipple1: document.getElementById("air-ripple-1"),
+    airRipple2: document.getElementById("air-ripple-2"),
+    channels: {}
+  };
+  ids.forEach(id => {
+    cache.channels[id] = {
+      speaker: document.getElementById('speaker-wrapper-' + id),
+      cone: document.getElementById('cone-' + id),
+      glowLight: document.getElementById('glow-light-' + id)
+    };
+  });
+  _speakerDomCache = cache;
+  return cache;
+}
+
 // Sleep indicators sit beside the cabinet so dimming never hides the letters.
 function updateSpeakerSleepUI() {
   const sleeping = state.channelCount > 2 && currentStreamMode === "stereo"
     && !state.solo.active && !state.startupAnimating && !state.isSystemMuted;
+  if (sleeping === _lastSleepState) return;
+  _lastSleepState = sleeping;
   for (const id of ["center", "surroundL", "surroundR"]) {
     const card = document.getElementById(`card-${id}`);
     const wrapper = document.getElementById(`speaker-wrapper-${id}`);
@@ -1281,11 +1307,23 @@ function updateSpeakerSleepUI() {
   }
 }
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && _speakerRafId === null) {
+    _speakerRafId = requestAnimationFrame(animateSpeakerPulses);
+  }
+});
+
 function animateSpeakerPulses(now = performance.now()) {
+  if (document.hidden) {
+    _speakerRafId = null;
+    return;
+  }
   updateSpeakerSleepUI();
+  const dom = _getSpeakerDomCache();
   const measuredBass = bassEnvelope.update(state.bass, now, state.isSystemMuted);
   currentBassGlow = measuredBass.level;
   if (!state.isSystemMuted) {
+    _wasMutedReset = false;
     pulseAngle += 0.10;
 
     const peak = state.windowsAudioPeak;
@@ -1301,18 +1339,18 @@ function animateSpeakerPulses(now = performance.now()) {
         state.channelPeaks["surroundR"] || 0.0
       );
 
-      const now = Date.now();
+      const nowMs = Date.now();
       const isAudioActive = (frontEnergy > 0.012 || peak > 0.02 || window.mediaPlayerIsPlaying);
       if (isAudioActive) {
-        lastFrontActiveTime = now;
+        lastFrontActiveTime = nowMs;
       }
       if (surroundEnergy > 0.007) {
-        lastSurroundActiveTime = now;
+        lastSurroundActiveTime = nowMs;
       }
 
       // If audio is actively playing:
-      if (now - lastFrontActiveTime < 1600) {
-        if (now - lastSurroundActiveTime > 650) {
+      if (nowMs - lastFrontActiveTime < 1600) {
+        if (nowMs - lastSurroundActiveTime > 650) {
           // Playing in Stereo 2.1: Dim center & surrounds
           if (currentStreamMode !== "stereo") {
             updateStreamTopologyUI("stereo");
@@ -1331,9 +1369,7 @@ function animateSpeakerPulses(now = performance.now()) {
       }
     }
 
-    const neonRing = document.getElementById("subwoofer-neon-ring");
-    const airRipple1 = document.getElementById("air-ripple-1");
-    const airRipple2 = document.getElementById("air-ripple-2");
+    const { neonRing, airRipple1, airRipple2 } = dom;
 
     if (neonRing) {
       neonRing.setAttribute("stroke-width", (currentBassGlow * 4.2).toFixed(1));
@@ -1364,7 +1400,7 @@ function animateSpeakerPulses(now = performance.now()) {
       }
       if (id === 'subwoofer') chPeak = currentBassGlow;
 
-      const speaker = document.getElementById('speaker-wrapper-' + id);
+      const { speaker, cone, glowLight } = dom.channels[id];
       if (speaker) {
         if (isDimmed) {
           speaker.style.transform = "scale(0.98)";
@@ -1387,12 +1423,11 @@ function animateSpeakerPulses(now = performance.now()) {
             const tilt = Math.sin(now * 0.061) * strength * 0.35;
             speaker.style.transform = `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) rotate(${tilt.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
           } else {
-            speaker.style.transform = "scale(" + scale + ")";
+            speaker.style.transform = "scale(" + scale.toFixed(4) + ")";
           }
         }
       }
 
-      const cone = document.getElementById('cone-' + id);
       if (cone) {
         if (isDimmed) {
           cone.style.transform = "scale(1)";
@@ -1403,7 +1438,6 @@ function animateSpeakerPulses(now = performance.now()) {
         }
       }
 
-      const glowLight = document.getElementById('glow-light-' + id);
       if (glowLight) {
         if (isDimmed || vol === 0 || chPeak < 0.008) {
           glowLight.style.opacity = (isDimmed || id === 'subwoofer') ? '0' : '0.05';
@@ -1420,11 +1454,10 @@ function animateSpeakerPulses(now = performance.now()) {
     if (state.channelCount <= 2 && state.maudioDualMode) {
       updateDualRigPulses(now, measuredBass, peak);
     }
-  } else {
+  } else if (!_wasMutedReset) {
+    _wasMutedReset = true;
     currentBassGlow = 0.0;
-    const neonRing = document.getElementById("subwoofer-neon-ring");
-    const airRipple1 = document.getElementById("air-ripple-1");
-    const airRipple2 = document.getElementById("air-ripple-2");
+    const { neonRing, airRipple1, airRipple2 } = dom;
     if (neonRing) {
       neonRing.setAttribute("stroke-width", "0");
       neonRing.setAttribute("opacity", "0");
@@ -1440,13 +1473,9 @@ function animateSpeakerPulses(now = performance.now()) {
 
     ids.forEach(id => {
       const isDimmed = (currentStreamMode === "stereo") && (id === "center" || id === "surroundL" || id === "surroundR") && !state.solo.active;
-      const speaker = document.getElementById('speaker-wrapper-' + id);
+      const { speaker, cone, glowLight } = dom.channels[id];
       if (speaker) speaker.style.transform = isDimmed ? "scale(0.98)" : "scale(1)";
-
-      const cone = document.getElementById('cone-' + id);
       if (cone) cone.style.transform = '';
-
-      const glowLight = document.getElementById('glow-light-' + id);
       if (glowLight) {
         glowLight.style.opacity = '0';
         glowLight.style.transform = 'scale(0.8)';
@@ -1457,7 +1486,7 @@ function animateSpeakerPulses(now = performance.now()) {
       resetDualRigPulses();
     }
   }
-  requestAnimationFrame(animateSpeakerPulses);
+  _speakerRafId = requestAnimationFrame(animateSpeakerPulses);
 }
 
 function updateDualRigPulses(now, measuredBass, peak) {
@@ -2212,7 +2241,9 @@ document.addEventListener("DOMContentLoaded", () => {
     window.history.replaceState({ path: cleanUrl }, "", cleanUrl);
   }
 
-  if (urlParams.get("desktop") === "1") {
+  const skipIntro = urlParams.get("skip_intro") === "1";
+
+  if (urlParams.get("desktop") === "1" && !skipIntro) {
     document.body.classList.add("startup-pending");
     ids.forEach(id => {
       state.volumes[id] = 0;
@@ -2227,7 +2258,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // If in browser outside pywebview, trigger intro after brief reveal delay
   setTimeout(() => {
-    if (urlParams.get("desktop") !== "1" && !window.pywebview && !isWidget) runSpeakerWiringIntro();
+    if (!skipIntro && urlParams.get("desktop") !== "1" && !window.pywebview && !isWidget) runSpeakerWiringIntro();
   }, 600);
 
   initOscilloscope();

@@ -34,21 +34,35 @@ const barDecays = {
 };
 
 let offset = 0;
-let dpr = window.devicePixelRatio || 1.5;
+let dpr = Math.min(window.devicePixelRatio || 1.5, 2);
+let scopesContainerEl = null;
+let lastMeterTextUpdate = 0;
+let scopesRafId = null;
+
+function onScopesVisibilityChange() {
+  if (!document.hidden && scopesRafId === null) {
+    scopesRafId = requestAnimationFrame(renderAllScopesLoop);
+  }
+}
 
 export function initChannelScopes() {
+  scopesContainerEl = document.getElementById('view-scopes');
   CHANNELS.forEach(ch => {
     const canvas = document.getElementById(`scope-canvas-${ch.id}`);
     if (canvas) {
       scopeContexts[ch.id] = {
         canvas: canvas,
-        ctx: canvas.getContext('2d')
+        ctx: canvas.getContext('2d'),
+        valLabel: document.getElementById(`scope-val-${ch.id}`),
+        meterBar: document.getElementById(`scope-meter-${ch.id}`)
       };
     }
   });
 
   setupAllHighDpiCanvases();
   window.addEventListener('resize', setupAllHighDpiCanvases);
+  document.removeEventListener('visibilitychange', onScopesVisibilityChange);
+  document.addEventListener('visibilitychange', onScopesVisibilityChange);
 
   // Hook Mode Selector Buttons
   const modeButtons = document.querySelectorAll('.scope-mode-btn');
@@ -65,11 +79,12 @@ export function initChannelScopes() {
     });
   });
 
-  requestAnimationFrame(renderAllScopesLoop);
+  if (scopesRafId !== null) cancelAnimationFrame(scopesRafId);
+  scopesRafId = requestAnimationFrame(renderAllScopesLoop);
 }
 
 export function setupAllHighDpiCanvases() {
-  dpr = window.devicePixelRatio || 1.5;
+  dpr = Math.min(window.devicePixelRatio || 1.5, 2);
   CHANNELS.forEach(ch => {
     const item = scopeContexts[ch.id];
     if (item && item.canvas) {
@@ -82,25 +97,32 @@ export function setupAllHighDpiCanvases() {
   });
 }
 
-function renderAllScopesLoop() {
-  const scopesContainer = document.getElementById('view-scopes');
+function renderAllScopesLoop(now = performance.now()) {
+  if (document.hidden) {
+    scopesRafId = null;
+    return;
+  }
+  const scopesContainer = scopesContainerEl || (scopesContainerEl = document.getElementById('view-scopes'));
   const isVisible = scopesContainer && !scopesContainer.classList.contains('hidden');
 
   if (isVisible) {
     offset += 0.058;
+    const updateLabels = (now - lastMeterTextUpdate) > 100;
+    if (updateLabels) lastMeterTextUpdate = now;
 
     CHANNELS.forEach(ch => {
       const item = scopeContexts[ch.id];
       if (item && item.canvas && item.ctx) {
-        renderSingleScope(ch, item.canvas, item.ctx);
+        renderSingleScope(ch, item, updateLabels);
       }
     });
   }
 
-  requestAnimationFrame(renderAllScopesLoop);
+  scopesRafId = requestAnimationFrame(renderAllScopesLoop);
 }
 
-function renderSingleScope(ch, canvas, ctx) {
+function renderSingleScope(ch, item, updateLabels) {
+  const { canvas, ctx, valLabel, meterBar } = item;
   const width = canvas.width / dpr;
   const height = canvas.height / dpr;
   const centerY = height / 2;
@@ -122,20 +144,20 @@ function renderSingleScope(ch, canvas, ctx) {
 
   const amp = state.isSystemMuted ? 0 : Math.max(1.8, sPeak * 14.0);
 
-  // Update dB level label
-  const valLabel = document.getElementById(`scope-val-${ch.id}`);
-  const meterBar = document.getElementById(`scope-meter-${ch.id}`);
-  if (valLabel) {
-    if (state.isSystemMuted || sPeak < 0.005) {
-      valLabel.innerText = "-INF dB";
-    } else {
-      const db = Math.round(20 * Math.log10(Math.max(0.001, sPeak * volumeFactor)));
-      valLabel.innerText = `${db} dB`;
+  // Throttle dB level label & meter bar DOM writes to ~10 Hz
+  if (updateLabels) {
+    if (valLabel) {
+      if (state.isSystemMuted || sPeak < 0.005) {
+        valLabel.innerText = "-INF dB";
+      } else {
+        const db = Math.round(20 * Math.log10(Math.max(0.001, sPeak * volumeFactor)));
+        valLabel.innerText = `${db} dB`;
+      }
     }
-  }
-  if (meterBar) {
-    const percent = state.isSystemMuted ? 0 : Math.min(100, Math.round(sPeak * 100 * volumeFactor));
-    meterBar.style.width = `${percent}%`;
+    if (meterBar) {
+      const percent = state.isSystemMuted ? 0 : Math.min(100, Math.round(sPeak * 100 * volumeFactor));
+      meterBar.style.width = `${percent}%`;
+    }
   }
 
   const isGlass = document.body.classList.contains("glass-mode-active");
@@ -143,16 +165,6 @@ function renderSingleScope(ch, canvas, ctx) {
   const glowColor = isGlass ? "rgba(56, 189, 248, 0.75)" : ch.glow;
 
   if (scopesState.mode === "waveform") {
-    // 1. Phosphor Neon Glow Wave
-    ctx.save();
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = glowColor;
-    ctx.strokeStyle = neonColor;
-    ctx.lineWidth = 2.8;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-
     const step = 3;
     let points = [];
     for (let x = 0; x <= width; x += step) {
@@ -178,24 +190,6 @@ function renderSingleScope(ch, canvas, ctx) {
       points.push({ x, y });
     }
 
-    if (points.length > 0) {
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length - 1; i++) {
-        const xc = (points[i].x + points[i + 1].x) / 2;
-        const yc = (points[i].y + points[i + 1].y) / 2;
-        ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
-      }
-      ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // 2. Inner Razor-Sharp Core Line
-    ctx.save();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.0;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
     ctx.beginPath();
     if (points.length > 0) {
       ctx.moveTo(points[0].x, points[0].y);
@@ -206,8 +200,25 @@ function renderSingleScope(ch, canvas, ctx) {
       }
       ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
     }
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // 1. Lightweight Double-Stroke Glow (avoids slow shadowBlur on 6 canvases)
+    ctx.strokeStyle = glowColor;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 7.5;
     ctx.stroke();
-    ctx.restore();
+
+    ctx.globalAlpha = 1.0;
+    ctx.strokeStyle = neonColor;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // 2. Inner Razor-Sharp Core Line
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
 
   } else if (scopesState.mode === "bars") {
     const numBars = 16;

@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HomeTheaterX</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pre-compiled static Tailwind CSS (replaces runtime CDN/tailwind.js) -->
+    <link rel="stylesheet" href="tailwind.min.css">
     <!-- Local High-Fidelity Fonts Bundle -->
     <link rel="stylesheet" href="fonts.css">
-    <!-- Font Awesome Icons for high-fidelity audio controls -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Font Awesome Icons (replaces external CDN) -->
+    <link rel="stylesheet" href="fontawesome/css/all.min.css">
     <!-- Custom styling overrides -->
     <link rel="stylesheet" href="style.css">
 
@@ -19,26 +19,19 @@
         *,
         *::before,
         *::after {
-            -webkit-font-smoothing: antialiased !important;
-            -moz-osx-font-smoothing: grayscale !important;
-            text-rendering: optimizeLegibility !important;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background-color: #07070a;
             color: #e4e4e7;
-            -webkit-font-smoothing: antialiased !important;
-            -moz-osx-font-smoothing: grayscale !important;
-            text-rendering: optimizeLegibility !important;
             font-feature-settings: "liga" 1, "calt" 1;
         }
 
         .font-mono {
             font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Segoe UI Mono', Consolas, monospace;
-            -webkit-font-smoothing: antialiased !important;
-            -moz-osx-font-smoothing: grayscale !important;
-            text-rendering: optimizeLegibility !important;
             letter-spacing: 0.02em;
         }
 
@@ -2380,7 +2373,7 @@
                                         Digital for a Hometheater</span>
                                 </div>
                                 <span class="text-[9px] text-zinc-400 font-medium leading-normal mt-0.5">
-                                    Binaural Synthesis Outbound Oscilloscope with multi-band phase detection.
+                                    Live master peak, LFE bass energy, and 6-channel output monitor.
                                 </span>
                             </div>
 
@@ -2395,7 +2388,7 @@
                                             id="lbl-vis-mode">Waveform</span>
                                     </button>
                                     <div class="w-0.5 h-0.5 rounded-full bg-zinc-800"></div>
-                                    <div class="font-mono text-[6px] text-zinc-650">AUTO-GAIN RANGE: +4.2dB</div>
+                                    <div id="lbl-scope-db" class="font-mono text-[6.5px] text-zinc-400">PEAK: -INF dB</div>
                                 </div>
                             </div>
                         </div>

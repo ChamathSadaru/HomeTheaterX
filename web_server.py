@@ -19,7 +19,7 @@ from audio_backend import AudioBackend
 import config_manager
 import notifier
 import startup_manager
-from services import dolby_service, ui_service, apo_service
+from services import dolby_service, ui_service, apo_service, network_gate
 from services.api_handler import AudioControlHandler
 from services.websocket_service import WebSocketManager
 
@@ -112,6 +112,10 @@ def main():
     except Exception:
         pass
 
+    # Require internet connection before opening the app; wait and auto-open once restored.
+    if not network_gate.wait_for_internet_or_exit(base_dir=BASE_DIR):
+        sys.exit(0)
+
     # Only the application child owns audio; the supervisor must never open
     # endpoints or run a second master-volume lock.
     # Load initial devices and select default (or last-used) output device
@@ -153,17 +157,27 @@ def main():
         dedupe_key="app_started",
     )
 
-    # 5. Check Dolby state silently first, then show 2-second splash screen and reveal GUI
+    # 5. Check Dolby state silently first, then show splash screen (unless manual restart) and reveal GUI on top
+    is_manual_restart = os.environ.get("_HTX_MANUAL_RESTART") == "1"
     window_loaded_event = threading.Event()
 
     def on_dolby_ready(is_on):
         global cached_ddl_state
         cached_ddl_state = is_on
         config_manager.set("ddl_active", is_on)
-        print(f"[Startup] Dolby verification complete (DDL: {'ON' if is_on else 'OFF'}). Displaying splash screen...")
+        print(f"[Startup] Dolby verification complete (DDL: {'ON' if is_on else 'OFF'}).")
         if ws_manager:
             ws_manager.broadcast_sync({"type": "ddl_status", "ddl_active": is_on})
-        
+
+        if is_manual_restart:
+            # Skip startup configuration animation and splash on manual restart
+            print("[Startup] Manual restart detected — skipping startup configuration animation.")
+            def fast_reveal():
+                window_loaded_event.wait(timeout=5.0)
+                ui_manager.bring_to_front()
+            threading.Thread(target=fast_reveal, daemon=True).start()
+            return
+
         # Silence channel trims before the splash; the intro restores them sequentially.
         try:
             backend.startup_audio.prepare()
@@ -174,13 +188,13 @@ def main():
         splash_thread = threading.Thread(target=ui_manager.run_splash_screen_thread, args=(BASE_DIR,), daemon=True)
         splash_thread.start()
 
-        # Hold splash screen for ~2 seconds for a sleek introduction, then reveal GUI
+        # Hold splash screen for ~2 seconds for a sleek introduction, then reveal GUI on top
         def smooth_reveal():
             time.sleep(2.0)
             window_loaded_event.wait(timeout=5.0)
+            ui_manager.bring_to_front()
             try:
                 if ui_manager.window:
-                    ui_manager.window.show()
                     threading.Timer(0.2, lambda: ui_manager.window.evaluate_js("window.runSpeakerWiringIntro && window.runSpeakerWiringIntro();")).start()
             except Exception:
                 pass
@@ -193,7 +207,7 @@ def main():
 
     # 6. Initialize and run PyWebview GUI on the main thread (hidden until splash completes)
     try:
-        window = ui_manager.create_gui_window(PORT)
+        window = ui_manager.create_gui_window(PORT, skip_intro=is_manual_restart)
 
         def on_window_loaded():
             window_loaded_event.set()
@@ -248,10 +262,16 @@ def run_watchdog_supervisor():
     """
     import subprocess
     crash_timestamps = []
+    manual_restart = False
     
     while True:
         env = os.environ.copy()
         env["_HTX_SUPERVISED"] = "1"
+        if manual_restart:
+            env["_HTX_MANUAL_RESTART"] = "1"
+        else:
+            env.pop("_HTX_MANUAL_RESTART", None)
+        manual_restart = False
         
         if getattr(sys, 'frozen', False):
             cmd = [sys.executable] + sys.argv[1:]
@@ -272,6 +292,7 @@ def run_watchdog_supervisor():
 
             # Planned restart requested (e.g. user clicked Restart in System Tray)
             if exit_code == 42:
+                manual_restart = True
                 time.sleep(0.5)
                 continue
                 

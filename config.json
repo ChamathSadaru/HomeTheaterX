@@ -43,7 +43,7 @@
   "user_preset_channels": {
     "surroundL": 100,
     "towerL": 100,
-    "subwoofer": 0,
+    "subwoofer": 100,
     "center": 100,
     "towerR": 100,
     "surroundR": 100

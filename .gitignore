@@ -1,4 +1,31 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Build / packaging artifacts
+build/
+dist/
+
+# Logs & temp scratch files
+crash_log.txt
+*.log
+scratch_*.py
+
+# Local config, secrets & signing keys
 .env
 *.token
+*.pfx
+config.json
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node (in case used locally for Tailwind CLI)
+node_modules/

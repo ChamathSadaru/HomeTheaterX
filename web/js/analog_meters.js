@@ -11,6 +11,8 @@ let masterNeedleAngle = -45;
 let bassBacklightOpacity = 0.2;
 let masterBacklightOpacity = 0.2;
 let lastFrameTime = null;
+let metersRafId = null;
+let requestMetersWake = null;
 const bassMeterEnvelope = new BassEnvelope();
 
 function clamp(val, min, max) {
@@ -29,6 +31,9 @@ function setSlide(index, track, dots, persist = true) {
     } catch (_) {
       // Ignore storage errors in restricted webview contexts
     }
+  }
+  if (currentSlide === 1 && requestMetersWake) {
+    requestMetersWake();
   }
 }
 
@@ -91,6 +96,7 @@ export function initPlayerCarouselAndMeters() {
     pointerId = e.pointerId;
     card.setPointerCapture?.(pointerId);
     track.classList.add('is-dragging');
+    if (requestMetersWake) requestMetersWake();
   };
 
   const onPointerMove = (e) => {
@@ -165,11 +171,14 @@ export function initPlayerCarouselAndMeters() {
   let lastTextUpdate = 0;
 
   function animateMeters(now) {
+    if (document.hidden || (currentSlide !== 1 && !isPointerDown)) {
+      metersRafId = null;
+      lastFrameTime = null;
+      return;
+    }
+
     const dt = lastFrameTime === null ? 1 / 60 : Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
-
-    // Only drive DOM SVG transforms when Slide 2 is active (or finishing settle)
-    if (currentSlide === 1 || isPointerDown) {
       const muted = !!state.isSystemMuted;
       const masterGain = clamp((state.volumes?.master ?? 100) / 100, 0, 1);
       const subGain = clamp((state.volumes?.subwoofer ?? 100) / 100, 0, 1);
@@ -250,10 +259,22 @@ export function initPlayerCarouselAndMeters() {
           else masterStateEl.textContent = 'OUTPUT STANDBY';
         }
       }
-    }
 
-    requestAnimationFrame(animateMeters);
+    metersRafId = requestAnimationFrame(animateMeters);
   }
 
-  requestAnimationFrame(animateMeters);
+  requestMetersWake = () => {
+    if (!document.hidden && metersRafId === null && (currentSlide === 1 || isPointerDown)) {
+      lastFrameTime = null;
+      metersRafId = requestAnimationFrame(animateMeters);
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) requestMetersWake();
+  });
+
+  if (currentSlide === 1) {
+    requestMetersWake();
+  }
 }

@@ -11,20 +11,38 @@ let scopeCtx = null;
 let smoothPeak = 0.0;
 let barDecay = new Array(32).fill(0);
 let dpr = 1;
+let rafId = null;
+let lastFrameTime = null;
+let lastDbUpdate = 0;
+let dbElCache = null;
+
+function onVisibilityChange() {
+  if (!document.hidden && scopeCanvas && scopeCtx && rafId === null) {
+    lastFrameTime = null;
+    rafId = requestAnimationFrame(animateScope);
+  }
+}
 
 export function initOscilloscope() {
   scopeCanvas = document.getElementById('scope-canvas');
-  if (scopeCanvas) {
-    setupHighDpiCanvas();
-    scopeCtx = scopeCanvas.getContext('2d');
-    window.addEventListener('resize', setupHighDpiCanvas);
-    requestAnimationFrame(animateScope);
+  if (!scopeCanvas) return;
+  dbElCache = document.getElementById('lbl-scope-db');
+  setupHighDpiCanvas();
+  scopeCtx = scopeCanvas.getContext('2d');
+  window.removeEventListener('resize', setupHighDpiCanvas);
+  window.addEventListener('resize', setupHighDpiCanvas);
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
   }
+  lastFrameTime = null;
+  rafId = requestAnimationFrame(animateScope);
 }
 
 function setupHighDpiCanvas() {
   if (!scopeCanvas) return;
-  dpr = window.devicePixelRatio || 1.5;
+  dpr = Math.min(window.devicePixelRatio || 1.5, 2);
   const rect = scopeCanvas.getBoundingClientRect();
   const displayWidth = rect.width || 450;
   const displayHeight = rect.height || 96;
@@ -33,8 +51,15 @@ function setupHighDpiCanvas() {
   scopeCanvas.height = Math.round(displayHeight * dpr);
 }
 
-function animateScope() {
-  if (!scopeCanvas || !scopeCtx) return;
+function animateScope(now) {
+  if (!scopeCanvas || !scopeCtx || document.hidden) {
+    rafId = null;
+    return;
+  }
+
+  // Frame-rate independent delta time (identical calm speed on 60/120/144/240Hz)
+  const dt = lastFrameTime === null ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
 
   const width = scopeCanvas.width / dpr;
   const height = scopeCanvas.height / dpr;
@@ -45,34 +70,44 @@ function animateScope() {
   scopeCtx.scale(dpr, dpr);
   scopeCtx.clearRect(0, 0, width, height);
 
-  // Smooth lerp physics for peak (Hydraulic damping)
-  const localPeak = (window.mediaPlayerIsPlaying) ? (0.14 + Math.sin(Date.now() / 150) * 0.08) : 0.0;
-  const targetPeak = Math.max(state.windowsAudioPeak, localPeak);
-  smoothPeak = smoothPeak * 0.78 + targetPeak * 0.22;
+  // Smooth lerp physics for peak (Hydraulic damping, calibrated to 60Hz)
+  const localPeak = window.mediaPlayerIsPlaying ? (0.14 + Math.sin(now / 150) * 0.08) : 0.0;
+  const targetPeak = Math.min(1.0, Math.max(0.0, Math.max(state.windowsAudioPeak || 0, localPeak)));
+  const alpha = 1 - Math.pow(0.78, dt * 60);
+  smoothPeak = smoothPeak + (targetPeak - smoothPeak) * alpha;
 
   const activeAmp = smoothPeak * 13.5;
   const idleAmp = 1.8;
   const amp = state.isSystemMuted ? 0 : Math.max(idleAmp, activeAmp);
-  const volumeFactor = state.volumes["master"] / 100;
+  const volumeFactor = (state.volumes["master"] ?? 100) / 100;
+
+  // Update real live peak dB readout (~10 Hz)
+  if (now - lastDbUpdate > 100) {
+    lastDbUpdate = now;
+    const dbEl = dbElCache || (dbElCache = document.getElementById('lbl-scope-db'));
+    if (dbEl) {
+      if (state.isSystemMuted) {
+        dbEl.textContent = 'MUTED';
+      } else {
+        const realPeak = Math.max(0, Math.min(1, (state.windowsAudioPeak || 0) * volumeFactor));
+        if (realPeak < 0.004) {
+          dbEl.textContent = 'PEAK: -INF dB';
+        } else {
+          const db = Math.max(-48, Math.min(0, 20 * Math.log10(realPeak)));
+          dbEl.textContent = `PEAK: ${db.toFixed(1)} dB`;
+        }
+      }
+    }
+  }
 
   const isGlass = document.body.classList.contains("glass-mode-active");
   const mainNeonColor = isGlass ? "#38bdf8" : "#f59e0b";
   const shadowNeonColor = isGlass ? "rgba(56, 189, 248, 0.75)" : "rgba(245, 158, 11, 0.75)";
 
   if (visualizerState.mode === "waveform") {
-    // 1. Phosphor Ambient Neon Glow Underlay
-    scopeCtx.save();
-    scopeCtx.shadowBlur = 12;
-    scopeCtx.shadowColor = shadowNeonColor;
-    scopeCtx.strokeStyle = mainNeonColor;
-    scopeCtx.lineWidth = 3.2;
-    scopeCtx.lineCap = "round";
-    scopeCtx.lineJoin = "round";
-    scopeCtx.beginPath();
-
-    // Multi-harmonic fluid wave points
+    // Original multi-harmonic fluid wave points
     const step = 3;
-    let points = [];
+    const points = [];
     for (let x = 0; x <= width; x += step) {
       let y = centerY;
       // Fundamental + 2nd harmonic + 3rd micro modulation
@@ -82,36 +117,38 @@ function animateScope() {
       points.push({ x, y });
     }
 
-    if (points.length > 0) {
-      scopeCtx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length - 1; i++) {
-        const xc = (points[i].x + points[i + 1].x) / 2;
-        const yc = (points[i].y + points[i + 1].y) / 2;
-        scopeCtx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+    const traceWavePath = () => {
+      scopeCtx.beginPath();
+      if (points.length > 0) {
+        scopeCtx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length - 1; i++) {
+          const xc = (points[i].x + points[i + 1].x) / 2;
+          const yc = (points[i].y + points[i + 1].y) / 2;
+          scopeCtx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+        }
+        scopeCtx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
       }
-      scopeCtx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-    }
-    scopeCtx.stroke();
-    scopeCtx.restore();
+    };
 
-    // 2. Inner Razor-Sharp Core Laser Line
-    scopeCtx.save();
-    scopeCtx.strokeStyle = isGlass ? "#f0f9ff" : "#fffbeb";
-    scopeCtx.lineWidth = 1.2;
     scopeCtx.lineCap = "round";
     scopeCtx.lineJoin = "round";
-    scopeCtx.beginPath();
-    if (points.length > 0) {
-      scopeCtx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length - 1; i++) {
-        const xc = (points[i].x + points[i + 1].x) / 2;
-        const yc = (points[i].y + points[i + 1].y) / 2;
-        scopeCtx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
-      }
-      scopeCtx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-    }
+
+    // 1. Lightweight Double-Stroke Ambient Glow (avoids slow shadowBlur)
+    traceWavePath();
+    scopeCtx.strokeStyle = shadowNeonColor;
+    scopeCtx.globalAlpha = 0.28;
+    scopeCtx.lineWidth = 8.5;
     scopeCtx.stroke();
-    scopeCtx.restore();
+
+    scopeCtx.globalAlpha = 1.0;
+    scopeCtx.strokeStyle = mainNeonColor;
+    scopeCtx.lineWidth = 3.0;
+    scopeCtx.stroke();
+
+    // 2. Inner Razor-Sharp Core Laser Line
+    scopeCtx.strokeStyle = isGlass ? "#f0f9ff" : "#fffbeb";
+    scopeCtx.lineWidth = 1.2;
+    scopeCtx.stroke();
 
   } else if (visualizerState.mode === "bars") {
     const numBars = 28;
@@ -126,11 +163,11 @@ function animateScope() {
         ? ((Math.sin(i * 0.6 + offset) * 0.35 + 0.65) * peakVal * height * 0.85 * freqWeight * volumeFactor) + 2
         : 2 + Math.sin(i * 0.5 + offset) * 1.5;
 
-      // Peak decay cap
+      // Peak decay cap (time-based)
       if (targetHeight > barDecay[i]) {
         barDecay[i] = targetHeight;
       } else {
-        barDecay[i] = Math.max(2, barDecay[i] - 0.7);
+        barDecay[i] = Math.max(2, barDecay[i] - 42 * dt);
       }
 
       const x = i * (barWidth + spacing);
@@ -160,15 +197,16 @@ function animateScope() {
 
   scopeCtx.restore();
 
-  const speed = 0.05 + (smoothPeak * 0.14);
-  offset += speed;
+  // Original 60Hz-calibrated wave speed, capped gently so high peaks never buzz too fast
+  const perFrameSpeed = 0.05 + Math.min(smoothPeak, 0.45) * 0.10;
+  offset += perFrameSpeed * (dt * 60);
 
   // Mini AVR scope rendering if active
   if (window.avrState && window.avrState.power && window.avrState.source === "OPTICAL") {
     drawAvrVisualizer(smoothPeak, amp, volumeFactor);
   }
 
-  requestAnimationFrame(animateScope);
+  rafId = requestAnimationFrame(animateScope);
 }
 
 function drawAvrVisualizer(peak, amp, volumeFactor) {

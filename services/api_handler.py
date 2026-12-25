@@ -1,5 +1,6 @@
 import os
 import sys
+import gzip
 import json
 import threading
 import traceback
@@ -15,6 +16,63 @@ if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
 else:
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_DIR = os.path.join(BASE_DIR, "web")
+
+_STATIC_CACHE = {}
+_STATIC_CACHE_LOCK = threading.Lock()
+_STATIC_MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".wav": "audio/wav",
+}
+_COMPRESSIBLE_EXTS = {".html", ".css", ".js", ".mjs", ".svg", ".json"}
+_LONG_CACHE_EXTS = {".woff2", ".woff", ".ico", ".png", ".jpg", ".jpeg", ".webp", ".wav"}
+
+
+def _get_static_asset(filepath):
+    """Returns cached (raw_bytes, gz_bytes, etag, content_type, cache_control) keyed by mtime/size."""
+    st = os.stat(filepath)
+    cache_key = (st.st_mtime_ns, st.st_size)
+    with _STATIC_CACHE_LOCK:
+        cached = _STATIC_CACHE.get(filepath)
+        if cached and cached["key"] == cache_key:
+            return cached
+
+    ext = os.path.splitext(filepath)[1].lower()
+    content_type = _STATIC_MIME_TYPES.get(ext, "application/octet-stream")
+    cache_control = "public, max-age=86400" if ext in _LONG_CACHE_EXTS else "public, max-age=300"
+    etag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"'
+
+    with open(filepath, "rb") as f:
+        raw_bytes = f.read()
+
+    gz_bytes = None
+    if ext in _COMPRESSIBLE_EXTS and len(raw_bytes) > 1024:
+        compressed = gzip.compress(raw_bytes, compresslevel=6)
+        if len(compressed) < len(raw_bytes):
+            gz_bytes = compressed
+
+    entry = {
+        "key": cache_key,
+        "raw": raw_bytes,
+        "gz": gz_bytes,
+        "etag": etag,
+        "content_type": content_type,
+        "cache_control": cache_control,
+    }
+    with _STATIC_CACHE_LOCK:
+        _STATIC_CACHE[filepath] = entry
+    return entry
 
 class AudioControlHandler(BaseHTTPRequestHandler):
     # Injected dependencies from web_server.py
@@ -268,24 +326,30 @@ class AudioControlHandler(BaseHTTPRequestHandler):
                 return
 
             if os.path.exists(filepath) and not os.path.isdir(filepath):
+                asset = _get_static_asset(filepath)
+                client_etag = self.headers.get("If-None-Match")
+                if client_etag and client_etag == asset["etag"]:
+                    self.send_response(304)
+                    self.send_header("ETag", asset["etag"])
+                    self.send_header("Cache-Control", asset["cache_control"])
+                    self.end_headers()
+                    return
+
+                accept_encoding = self.headers.get("Accept-Encoding", "")
+                use_gzip = asset["gz"] is not None and "gzip" in accept_encoding.lower()
+                body = asset["gz"] if use_gzip else asset["raw"]
+
                 self.send_response(200)
-                if filepath.endswith(".html"):
-                    self.send_header("Content-Type", "text/html")
-                elif filepath.endswith(".css"):
-                    self.send_header("Content-Type", "text/css")
-                elif filepath.endswith(".js"):
-                    self.send_header("Content-Type", "application/javascript")
-                elif filepath.endswith(".jpg") or filepath.endswith(".jpeg"):
-                    self.send_header("Content-Type", "image/jpeg")
-                elif filepath.endswith(".png"):
-                    self.send_header("Content-Type", "image/png")
-                elif filepath.endswith(".svg"):
-                    self.send_header("Content-Type", "image/svg+xml")
-                else:
-                    self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Type", asset["content_type"])
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", asset["cache_control"])
+                self.send_header("ETag", asset["etag"])
+                if asset["gz"] is not None:
+                    self.send_header("Vary", "Accept-Encoding")
+                if use_gzip:
+                    self.send_header("Content-Encoding", "gzip")
                 self.end_headers()
-                with open(filepath, "rb") as f:
-                    self.wfile.write(f.read())
+                self.wfile.write(body)
             else:
                 self.send_error(404, "File Not Found")
         except (BrokenPipeError, ConnectionResetError):

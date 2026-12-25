@@ -117,7 +117,7 @@ class UIManager:
                         cmd = [sys.executable] + sys.argv[1:]
                     else:
                         cmd = [sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:]
-                    subprocess.Popen(cmd)
+                    subprocess.Popen(cmd, env={**os.environ, "_HTX_MANUAL_RESTART": "1"})
                     os._exit(0)
 
             def on_exit(icon, item):
@@ -222,7 +222,61 @@ class UIManager:
                 except Exception:
                     pass
 
-    def create_gui_window(self, port):
+    def bring_to_front(self, temporary_topmost_sec=1.2):
+        """Show the window and reliably bring it to the very top of any active screen/window."""
+        if not self.window:
+            return
+        try:
+            self.window.on_top = True
+        except Exception:
+            pass
+        try:
+            self.window.show()
+        except Exception:
+            pass
+        try:
+            self.window.restore()
+        except Exception:
+            pass
+        if os.name == "nt":
+            try:
+                import ctypes
+                user32 = ctypes.windll.user32
+                hwnd = user32.FindWindowW(None, "HomeTheaterX")
+                if hwnd:
+                    SW_RESTORE = 9
+                    HWND_TOPMOST = -1
+                    SWP_NOMOVE = 0x0002
+                    SWP_NOSIZE = 0x0001
+                    SWP_SHOWWINDOW = 0x0040
+                    user32.ShowWindow(hwnd, SW_RESTORE)
+                    user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW)
+                    user32.SetForegroundWindow(hwnd)
+            except Exception:
+                pass
+
+        # Release topmost shortly after reveal so normal window switching still works smoothly
+        if temporary_topmost_sec and temporary_topmost_sec > 0:
+            def _release_top():
+                try:
+                    self.window.on_top = False
+                except Exception:
+                    pass
+                if os.name == "nt":
+                    try:
+                        import ctypes
+                        user32 = ctypes.windll.user32
+                        hwnd = user32.FindWindowW(None, "HomeTheaterX")
+                        if hwnd:
+                            HWND_NOTOPMOST = -2
+                            SWP_NOMOVE = 0x0002
+                            SWP_NOSIZE = 0x0001
+                            user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+                    except Exception:
+                        pass
+            threading.Timer(temporary_topmost_sec, _release_top).start()
+
+    def create_gui_window(self, port, skip_intro=False):
         win_w = 1152
         win_h = 840
         x = None
@@ -239,9 +293,10 @@ class UIManager:
         except Exception as scr_err:
             print(f"Failed to query monitor coordinates: {scr_err}")
 
+        query = "?desktop=1&skip_intro=1" if skip_intro else "?desktop=1"
         self.window = webview.create_window(
             title="HomeTheaterX",
-            url=f"http://localhost:{port}/?desktop=1",
+            url=f"http://localhost:{port}/{query}",
             width=win_w,
             height=win_h,
             min_size=(960, 600),
