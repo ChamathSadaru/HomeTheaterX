@@ -866,3 +866,621 @@ body.widget-mode #receiver-console-deck {
     .speaker-sleep-indicator span:nth-child(2) { left: 8px; bottom: 6px; }
     .speaker-sleep-indicator span:nth-child(3) { left: 16px; bottom: 12px; }
 }
+
+/* Moved from index.html inline <style> for cleaner markup & caching */
+*,
+*::before,
+*::after {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #07070a;
+    color: #e4e4e7;
+    font-feature-settings: "liga" 1, "calt" 1;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Segoe UI Mono', Consolas, monospace;
+    letter-spacing: 0.02em;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}
+
+/* Custom ranges */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* Orientation vertical for faders */
+.vertical-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 6px;
+    background: #18181b;
+    border-radius: 3px;
+    outline: none;
+}
+
+.vertical-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.mesh-pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+.speaker-deck-stage {
+    background-color: #050508;
+    background-image: radial-gradient(#14141e 1.5px, transparent 1.5px);
+    background-size: 10px 10px;
+    border: 1px solid rgba(20, 20, 29, 0.8);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8);
+    transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
+}
+
+.fader-card {
+    background: #09090d;
+    border: 1px solid #181822;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.apple-glass-card {
+    background: #07070b;
+    border: 1px solid rgba(39, 39, 42, 0.6);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Active Frosted Glass Mode - Pure Electric Ice Cyan Liquid Glass */
+body.glass-mode-active .speaker-deck-stage {
+    background-color: rgba(10, 12, 20, 0.42) !important;
+    background-image: none !important; /* Strips dot pattern in glass mode */
+    backdrop-filter: blur(12px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 20px 40px -10px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.glass-mode-active .fader-card {
+    background: rgba(255, 255, 255, 0.07) !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+}
+body.glass-mode-active .fader-card:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(56, 189, 248, 0.40) !important;
+}
+
+/* Ice Cyan Volume Percent & Sliders */
+body.glass-mode-active [id^="val-"],
+body.glass-mode-active [id^="dual-val-"] {
+    color: #38bdf8 !important;
+}
+body.glass-mode-active [id^="track-"],
+body.glass-mode-active [id^="dual-track-"] {
+    background: linear-gradient(to right, #0284c7, #38bdf8) !important;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5) !important;
+}
+body.glass-mode-active [id^="thumb-"],
+body.glass-mode-active [id^="dual-thumb-"] {
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.85), 0 0 4px #ffffff !important;
+}
+
+/* Ice Cyan Speaker Cone Outlines, Fills, Neon Rings & Air Ripples */
+body.glass-mode-active [id^="cone-"] circle,
+body.glass-mode-active [id^="cone-"] path,
+body.glass-mode-active [id^="dual-cone-"] circle,
+body.glass-mode-active [id^="dual-cone-"] path,
+body.glass-mode-active #subwoofer-neon-ring,
+body.glass-mode-active [id^="dual-sub-neon-"],
+body.glass-mode-active #subwoofer-air-ripples path,
+body.glass-mode-active .dual-air-ripple {
+    stroke: #38bdf8 !important;
+}
+body.glass-mode-active #cone-center circle:last-child,
+body.glass-mode-active #cone-towerL circle:nth-child(2),
+body.glass-mode-active #cone-towerL circle:nth-child(4),
+body.glass-mode-active #cone-towerR circle:nth-child(2),
+body.glass-mode-active #cone-towerR circle:nth-child(4),
+body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(2),
+body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(4) {
+    fill: #38bdf8 !important;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8)) !important;
+}
+body.glass-mode-active #cone-center circle:first-child,
+body.glass-mode-active #cone-towerL circle:nth-child(1),
+body.glass-mode-active #cone-towerL circle:nth-child(3),
+body.glass-mode-active #cone-towerR circle:nth-child(1),
+body.glass-mode-active #cone-towerR circle:nth-child(3),
+body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(1),
+body.glass-mode-active [id^="dual-cone-tower"] circle:nth-child(3) {
+    stroke: rgba(56, 189, 248, 0.6) !important;
+}
+
+/* Atmospheric Ambient Spotlight & Speaker Backlight in Electric Ice Cyan */
+body.glass-mode-active #stage-spotlight-glow {
+    background: radial-gradient(circle at center top, rgba(56, 189, 248, 0.16) 0%, rgba(2, 132, 199, 0.08) 45%, transparent 75%) !important;
+    opacity: 1 !important;
+}
+body.glass-mode-active .speaker-glow-light {
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.50) 0%, rgba(2, 132, 199, 0.25) 45%, transparent 75%) !important;
+    filter: blur(24px) !important;
+}
+
+/* Glass Scope & Player Cards */
+body.glass-mode-active .apple-glass-card,
+body.glass-mode-active #scope-card,
+body.glass-mode-active #player-card {
+    background: rgba(255, 255, 255, 0.07) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.glass-mode-active #player-art-wrap {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+body.glass-mode-active #player-controls-wrap {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+/* Slideable Player / Analog Meters Carousel */
+#player-card {
+    padding: 0 !important;
+    touch-action: pan-y;
+}
+#player-carousel-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+#player-carousel-track.is-dragging {
+    transition: none !important;
+    cursor: grabbing !important;
+}
+.player-slide-dot {
+    width: 6px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.22);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+}
+.player-slide-dot:hover {
+    background: rgba(255, 255, 255, 0.45);
+}
+.player-slide-dot.is-active {
+    width: 16px;
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+}
+body.glass-mode-active .player-slide-dot.is-active {
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+.player-slide-arrow {
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+#player-card:hover .player-slide-arrow,
+.player-slide-arrow:focus-visible {
+    opacity: 1;
+}
+
+body.glass-mode-active #scope-card > div:nth-child(2) {
+    background: rgba(0, 0, 0, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+/* Glass Window Control Buttons */
+body.glass-mode-active #win-screen-btn,
+body.glass-mode-active #win-fullscreen-btn,
+body.glass-mode-active #win-min-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0,0,0,0.3) !important;
+}
+body.glass-mode-active #win-screen-btn:hover,
+body.glass-mode-active #win-fullscreen-btn:hover,
+body.glass-mode-active #win-min-btn:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.5) !important;
+}
+body.glass-mode-active #win-close-btn {
+    background: rgba(239, 68, 68, 0.20) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Glass Navigation Tabs (Active = Electric Ice Cyan) */
+body.glass-mode-active #tab-studio {
+    background: rgba(14, 165, 233, 0.88) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 20px rgba(56, 189, 248, 0.45) !important;
+}
+body.glass-mode-active #tab-room-cal,
+body.glass-mode-active #tab-receiver,
+body.glass-mode-active #tab-settings {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(0,0,0,0.25) !important;
+}
+body.glass-mode-active #tab-room-cal:hover,
+body.glass-mode-active #tab-receiver:hover,
+body.glass-mode-active #tab-settings:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+/* Glass Stage Top-Right Circular & Action Buttons */
+body.glass-mode-active .preset-filter-btn,
+body.glass-mode-active #eightd-btn,
+body.glass-mode-active #maudio-mode-btn,
+body.glass-mode-active #ddl-btn,
+body.glass-mode-active #test-btn,
+body.glass-mode-active #reset-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(0,0,0,0.35) !important;
+}
+body.glass-mode-active .preset-filter-btn:hover,
+body.glass-mode-active #eightd-btn:hover,
+body.glass-mode-active #maudio-mode-btn:hover,
+body.glass-mode-active #ddl-btn:hover,
+body.glass-mode-active #test-btn:hover,
+body.glass-mode-active #reset-btn:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.6) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 16px rgba(56, 189, 248, 0.35) !important;
+}
+body.glass-mode-active #mute-btn {
+    background: rgba(220, 38, 38, 0.75) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(220, 38, 38, 0.4) !important;
+}
+
+/* Glass Presets Pills */
+body.glass-mode-active .preset-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0,0,0,0.2) !important;
+}
+body.glass-mode-active .preset-btn:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+}
+body.glass-mode-active .preset-btn.active-preset {
+    background: rgba(56, 189, 248, 0.22) !important;
+    border-color: rgba(56, 189, 248, 0.75) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 16px rgba(56, 189, 248, 0.45) !important;
+}
+
+/* Glass Media Transport Buttons & Dynamic Colors */
+body.glass-mode-active #player-prev-btn,
+body.glass-mode-active #player-next-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0,0,0,0.3) !important;
+}
+body.glass-mode-active #player-play-btn {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.95), rgba(2, 132, 199, 0.95)) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 20px rgba(56, 189, 248, 0.45) !important;
+    color: #ffffff !important;
+}
+body.glass-mode-active #player-play-icon {
+    color: #ffffff !important;
+}
+body.glass-mode-active .mini-eq-bar {
+    background-color: #38bdf8 !important;
+    box-shadow: 0 0 6px #38bdf8 !important;
+}
+body.glass-mode-active .text-amber-500 {
+    color: #38bdf8 !important;
+}
+
+/* Glass Sub-Views & Settings */
+body.glass-mode-active #view-settings > div,
+body.glass-mode-active #view-room-cal,
+body.glass-mode-active #view-room-cal > div,
+body.glass-mode-active #receiver-console-deck {
+    background: rgba(10, 12, 20, 0.50) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 720p & Short Viewport Responsive Adaptations (keeps >760px layout untouched) */
+@media (max-height: 760px) {
+    body > div.relative {
+        padding: 10px 18px !important;
+        gap: 8px !important;
+    }
+    /* Header Row */
+    body > div.relative > div:first-child {
+        padding-bottom: 8px !important;
+        gap: 8px !important;
+    }
+    #app-header-logo-box {
+        padding: 4px !important;
+    }
+    #app-header-logo-box img {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    body > div.relative > div:first-child h2 {
+        font-size: 1.05rem !important;
+    }
+    #win-screen-btn,
+    #win-fullscreen-btn,
+    #win-min-btn,
+    #win-close-btn {
+        height: 32px !important;
+        width: 32px !important;
+    }
+    /* Navigation Tab Bar */
+    body > div.relative > div:nth-child(2) {
+        padding-bottom: 6px !important;
+        margin-bottom: 0 !important;
+        gap: 8px !important;
+    }
+    body > div.relative > div:nth-child(2) > button {
+        padding: 6px 14px !important;
+        font-size: 11px !important;
+    }
+    /* Main Stage & Sub-Views Container */
+    #page-studio {
+        gap: 8px !important;
+        max-width: 1152px !important;
+    }
+    #view-mixer,
+    #view-room-cal,
+    #view-scopes,
+    #view-receiver,
+    #view-settings {
+        max-width: 1152px !important;
+    }
+    /* Surround Mixer Stage */
+    .speaker-deck-stage {
+        padding: 48px 20px 12px 20px !important;
+        min-height: 0 !important;
+        margin-bottom: 0 !important;
+    }
+    .speaker-deck-stage > div.absolute.top-6.left-6 {
+        top: 16px !important;
+        left: 18px !important;
+    }
+    .speaker-deck-stage > div.absolute.top-4.right-4 {
+        top: 10px !important;
+        right: 14px !important;
+        gap: 6px !important;
+    }
+    .speaker-deck-stage > div.absolute.top-4.right-4 > button {
+        height: 34px !important;
+    }
+    .speaker-deck-stage > div.absolute.top-4.right-4 > button:not(#ddl-btn) {
+        width: 34px !important;
+    }
+    #ddl-btn {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+    #stage-watermark-wrap {
+        top: 48px !important;
+        bottom: 235px !important;
+    }
+    #stage-watermark-text {
+        font-size: 76px !important;
+    }
+    #speakers-grid {
+        max-width: 1100px !important;
+        column-gap: 16px !important;
+        row-gap: 0 !important;
+    }
+    #speaker-wrapper-towerL,
+    #speaker-wrapper-towerR {
+        width: 72px !important;
+        height: 180px !important;
+    }
+    #speaker-wrapper-subwoofer {
+        width: 88px !important;
+        height: 146px !important;
+    }
+    #speaker-wrapper-surroundL,
+    #speaker-wrapper-surroundR {
+        width: 72px !important;
+        height: 100px !important;
+    }
+    #speaker-wrapper-center {
+        width: 124px !important;
+        height: 72px !important;
+    }
+    #speakers-grid .speaker-wires-zone {
+        height: 62px !important;
+    }
+    .fader-card {
+        padding: 5px 12px 7px !important;
+        gap: 4px !important;
+        max-width: 165px !important;
+    }
+    .fader-channel-name {
+        font-size: 9.5px !important;
+    }
+    /* M-Audio Dual Rig compact fit */
+    #maudio-dual-stage {
+        max-width: 1100px !important;
+    }
+    #dual-wrapper-towerL1,
+    #dual-wrapper-towerL2,
+    #dual-wrapper-towerR1,
+    #dual-wrapper-towerR2 {
+        width: 50px !important;
+        height: 150px !important;
+    }
+    #dual-wrapper-subL,
+    #dual-wrapper-subR {
+        width: 68px !important;
+        height: 114px !important;
+    }
+    /* Diagnostic Scope & Mini Player Row */
+    .speaker-deck-stage > div.grid.grid-cols-1.md\:grid-cols-2 {
+        max-width: 1100px !important;
+        margin-top: 12px !important;
+        gap: 14px !important;
+    }
+    #scope-card {
+        padding: 10px 14px !important;
+        height: 106px !important;
+    }
+    #player-card {
+        padding: 0 !important;
+        height: 106px !important;
+    }
+    #player-slide-media {
+        padding: 10px 16px !important;
+    }
+    #player-slide-meters {
+        padding: 4px 18px !important;
+    }
+    #scope-canvas {
+        height: 100% !important;
+    }
+    #player-art-wrap {
+        width: 66px !important;
+        height: 66px !important;
+    }
+    #player-record {
+        width: 52px !important;
+        height: 52px !important;
+    }
+    /* Presets Bar */
+    .speaker-deck-stage > div.max-w-4xl {
+        max-width: 980px !important;
+        margin-top: 10px !important;
+        padding: 8px 12px !important;
+    }
+    .preset-btn {
+        padding: 6px 13px !important;
+        font-size: 9.5px !important;
+    }
+    /* Developer Signature */
+    .speaker-deck-stage > div:last-child {
+        margin-top: 8px !important;
+        margin-bottom: 0 !important;
+    }
+    /* Sub-Views compact padding */
+    #view-room-cal {
+        padding: 14px 18px !important;
+        gap: 16px !important;
+    }
+    #view-room-cal > div:first-of-type {
+        padding: 16px !important;
+        gap: 10px !important;
+    }
+    #view-scopes {
+        gap: 10px !important;
+    }
+    #view-scopes > div:first-child {
+        padding: 10px 16px !important;
+    }
+    #view-scopes .h-24 {
+        height: 82px !important;
+    }
+    #view-receiver > #receiver-console-deck {
+        padding: 16px !important;
+        gap: 12px !important;
+    }
+    #view-settings {
+        padding: 14px !important;
+        gap: 10px !important;
+    }
+    #view-settings > div {
+        padding: 10px 16px !important;
+    }
+}
+
+@keyframes pulse-slow {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}
+
+.pulse-glow {
+    animation: pulse-slow 3s infinite ease-in-out;
+}
